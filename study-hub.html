@@ -2636,7 +2636,7 @@ JavaScript is turned off in this browser, so Study Hub cannot run. Enable JavaSc
   <button type="button" id="backBtn" class="icon-btn" title="Back" aria-label="Back">←</button>
   <div class="brand"><span class="brand-mark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 5h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v14h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4z M12 6v14"/></svg></span><span class="brand-name">Study Hub</span></div>
   <span id="brandTitle">Python Course</span>
-  <button type="button" class="icon-btn" id="searchBtn" title="Search Python and Japanese (press /)" aria-label="Search Python and Japanese"><span data-ui-icon="search">⌕</span><span class="search-caption">Search your learning</span><kbd aria-hidden="true">/</kbd></button>
+  <button type="button" class="icon-btn" id="searchBtn" title="Search everything in Study Hub (press /)" aria-label="Search everything in Study Hub"><span data-ui-icon="search">⌕</span><span class="search-caption">Search your learning</span><kbd aria-hidden="true">/</kbd></button>
   <span class="local-badge">Offline learning</span>
   <button type="button" class="icon-btn" id="themeBtn" title="Toggle light or dark theme" aria-label="Toggle light or dark theme"><span data-ui-icon="theme">◐</span></button>
   <details id="workspaceTools">
@@ -169573,7 +169573,163 @@ function buildSearchIndex(){
     add("Quiz",L.quiz);
   });
 
+
+  /* ---- Web Development ---- */
+  if(typeof WEBDEV_TEACH === "object"){
+    Object.keys(WEBDEV_TEACH).forEach(function(key){
+      const lesson = WEBDEV_TEACH[key];
+      const parts = key.split("."), wk = Number(parts[0]), dy = Number(parts[1]);
+      const label = "Web Dev \u00b7 Week " + wk + " \u00b7 Day " + dy;
+      let heading = lesson.title || label;
+      idx.push({kind:"webdev-day", subject:"webdev", label:label,
+                title:lesson.title || heading,
+                text:[lesson.title, lesson.objective].filter(Boolean).join(" "),
+                week:wk, day:dy});
+      (lesson.sections || []).forEach(function(sec){
+        if(sec.t === "h"){ heading = sec.v; return; }
+        if(!SEARCHABLE[sec.t]) return;
+        const text = sectionText(sec);
+        if(text) idx.push({kind:"webdev-day", subject:"webdev", label:label,
+                           title:heading, text:text, week:wk, day:dy});
+      });
+    });
+  }
+  if(typeof WEBDEV_ROADMAP !== "undefined"){
+    WEBDEV_ROADMAP.forEach(function(w){
+      const topics = (w.days || []).map(function(d){return d.focus + " " + (d.topics||[]).join(" ");}).join(" ");
+      idx.push({kind:"webdev-week", subject:"webdev", label:"Web Dev \u00b7 Week " + w.week,
+                title:w.title, text:[w.title, w.checkpoint, topics].filter(Boolean).join(" "), week:w.week});
+    });
+  }
+
+  /* ---- Cybersecurity ---- */
+  if(typeof CYBERSECURITY_TEACH === "object"){
+    Object.keys(CYBERSECURITY_TEACH).forEach(function(key){
+      const lesson = CYBERSECURITY_TEACH[key];
+      const parts = key.split("."), wk = Number(parts[0]), dy = Number(parts[1]);
+      const label = "Cybersecurity \u00b7 Week " + wk + " \u00b7 Day " + dy;
+      let heading = lesson.title || label;
+      if(lesson.objective) idx.push({kind:"cyber-day", subject:"cyber", label:label,
+                                     title:lesson.title || heading, text:lesson.objective, week:wk, day:dy});
+      (lesson.sections || []).forEach(function(sec){
+        if(sec.t === "h"){ heading = sec.v; return; }
+        if(!SEARCHABLE[sec.t]) return;
+        const text = sectionText(sec);
+        if(text) idx.push({kind:"cyber-day", subject:"cyber", label:label,
+                           title:heading, text:text, week:wk, day:dy});
+      });
+    });
+  }
+  if(typeof CYBERSECURITY_ROADMAP !== "undefined"){
+    CYBERSECURITY_ROADMAP.forEach(function(w){
+      idx.push({kind:"cyber-week", subject:"cyber", label:"Cybersecurity \u00b7 Week " + w.week,
+                title:w.title, text:[w.title, (w.topics||[]).join(" ")].filter(Boolean).join(" "), week:w.week});
+    });
+  }
+  if(typeof CYBER_ONLINE_SAFETY !== "undefined"){
+    CYBER_ONLINE_SAFETY.forEach(function(l){
+      const label = "Online Safety \u00b7 Lesson " + l.number;
+      let heading = l.title;
+      idx.push({kind:"cyber-safety", subject:"cyber", label:label, title:l.title,
+                text:[l.title, l.objective].filter(Boolean).join(" "), safety:l.number});
+      (l.sections || []).forEach(function(sec){
+        if(sec.t === "h"){ heading = sec.v; return; }
+        if(!SEARCHABLE[sec.t]) return;
+        const text = sectionText(sec);
+        if(text) idx.push({kind:"cyber-safety", subject:"cyber", label:label,
+                           title:heading, text:text, safety:l.number});
+      });
+    });
+  }
+
+  /* ---- Yoga: the 12-week programme, its practices, and the older module ---- */
+  if(typeof YOGA_PROGRAM !== "undefined"){
+    YOGA_PROGRAM.weeks.forEach(function(w){
+      const label = "Yoga \u00b7 Week " + w.n;
+      idx.push({kind:"yoga-week", subject:"yoga", label:label, title:w.title,
+                text:[w.title, w.aim, w.rule, w.watch, w.source].filter(Boolean).join(" "), yogaWeek:w.n});
+      idx.push({kind:"yoga-week", subject:"yoga", label:label, title:"Asana \u00b7 " + w.asana.title,
+                text:[w.asana.title, w.asana.note].filter(Boolean).join(" "), yogaWeek:w.n});
+      idx.push({kind:"yoga-week", subject:"yoga", label:label, title:"Breath \u00b7 " + w.breath.title,
+                text:[w.breath.title, w.breath.note].filter(Boolean).join(" "), yogaWeek:w.n});
+      idx.push({kind:"yoga-week", subject:"yoga", label:label, title:"Meditation \u00b7 " + w.meditation.title,
+                text:[w.meditation.title, (w.meditation.steps||[]).join(" "), w.meditation.why].filter(Boolean).join(" "), yogaWeek:w.n});
+      (w.terms || []).forEach(function(t){
+        idx.push({kind:"yoga-week", subject:"yoga", label:label, title:"Word \u00b7 " + t.split(" - ")[0], text:t, yogaWeek:w.n});
+      });
+    });
+    YOGA_PROGRAM.practices.forEach(function(p){
+      idx.push({kind:"yoga-practice", subject:"yoga", label:"Yoga \u00b7 " + p.group, title:p.name,
+                text:[p.name, p.meaning, (p.steps||[]).join(" "), p.breath, p.aware, p.caution, p.note].filter(Boolean).join(" "),
+                practiceId:p.id});
+    });
+  }
+  if(typeof YOGA_COURSE !== "undefined"){
+    (YOGA_COURSE.poses || []).forEach(function(p){
+      idx.push({kind:"yoga-pose", subject:"yoga", label:"Yoga \u00b7 Pose guide", title:p.name,
+                text:[p.name, p.tag, (p.steps||[]).join(" "), p.breath, p.modify, p.mistake, p.exit].filter(Boolean).join(" ")});
+    });
+    (YOGA_COURSE.meditations || []).forEach(function(m){
+      idx.push({kind:"yoga-meditation", subject:"yoga", label:"Yoga \u00b7 Meditation", title:m.name,
+                text:[m.name, (m.steps||[]).join(" "), m.key].filter(Boolean).join(" ")});
+    });
+    (YOGA_COURSE.gita || []).forEach(function(g){
+      idx.push({kind:"yoga-gita", subject:"yoga", label:"Yoga \u00b7 " + g.ref, title:g.title,
+                text:[g.title, g.meaning, g.reflection].filter(Boolean).join(" ")});
+    });
+    (YOGA_COURSE.sessions || []).forEach(function(x){
+      idx.push({kind:"yoga-session", subject:"yoga", label:"Yoga \u00b7 Session " + x.day, title:x.title,
+                text:[x.title, x.goal, x.task, x.focus].filter(Boolean).join(" "), sessionId:x.id});
+    });
+  }
+
+  /* ---- Gita ---- */
+  if(typeof GITA_LEARNING !== "undefined"){
+    GITA_LEARNING.forEach(function(ch){
+      idx.push({kind:"gita", subject:"gita", label:"Gita \u00b7 Chapter " + ch.chapter, title:ch.title,
+                text:[ch.title, ch.intro].filter(Boolean).join(" ")});
+      (ch.groups || []).forEach(function(g){
+        idx.push({kind:"gita", subject:"gita",
+                  label:"Gita \u00b7 " + ch.chapter + "." + g.from + "-" + g.to,
+                  title:g.title, text:[g.title, g.context, g.meaning, g.reflection].filter(Boolean).join(" ")});
+      });
+    });
+  }
+
   return idx;
+}
+
+/* The user's own writing changes while the app is open, so it is never put
+   in the cached index - it is gathered again on every search instead. */
+function userDataEntries(){
+  const out = [];
+  (DB.notes || []).forEach(function(n){
+    out.push({kind:"note", subject:"mine", label:"Note", title:n.title || "Untitled note",
+              text:[n.title, n.subject, n.body].filter(Boolean).join(" "), noteId:n.id});
+  });
+  Object.keys(DB.journal || {}).forEach(function(day){
+    const e = DB.journal[day] || {};
+    const text = [e.did, e.plan].filter(Boolean).join(" ");
+    if(text) out.push({kind:"journal", subject:"mine", label:"Journal \u00b7 " + day, title:day, text:text});
+  });
+  (DB.wisdom || []).forEach(function(w){
+    out.push({kind:"wisdom", subject:"mine", label:"Life Lesson", title:w.title || "Life lesson",
+              text:[w.title, w.body, w.why, w.story].filter(Boolean).join(" ")});
+  });
+  (DB.todos || []).forEach(function(t){
+    out.push({kind:"todo", subject:"mine", label:"To-Do" + (t.done ? " \u00b7 done" : ""),
+              title:t.title || "Task", text:[t.title, t.note].filter(Boolean).join(" ")});
+  });
+  (DB.cards || []).forEach(function(c){
+    out.push({kind:"card", subject:"mine", label:"Flashcard", title:c.front || "Card",
+              text:[c.front, c.back].filter(Boolean).join(" ")});
+  });
+  (DB.quizzes || []).forEach(function(qz){
+    const qs = (qz.questions || []).map(function(q){return q.text + " " + (q.options||[]).join(" ");}).join(" ");
+    out.push({kind:"quizbank", subject:"mine", label:"Quiz bank", title:qz.name || "Quiz",
+              text:[qz.name, qs].filter(Boolean).join(" ")});
+  });
+  return out;
 }
 
 function snippetFor(text, q){
@@ -169594,20 +169750,26 @@ function searchAll(query, scope){
   const q = query.trim().toLowerCase();
   if(q.length < 1) return [];
   if(!searchIndex) searchIndex = buildSearchIndex();
+  /* Static content from the cache, the user's own writing gathered fresh. */
+  const pool = searchIndex.concat(userDataEntries());
 
   /* One heading owns many sections, so several entries can share a
      destination and title. Collapse those into a single result, preferring
      the one whose body actually contains the query (it gives a real
      snippet) over one that only matched on the heading. */
   const byPlace = new Map();
-  for(let i = 0; i < searchIndex.length; i++){
-    const e = searchIndex[i];
+  for(let i = 0; i < pool.length; i++){
+    const e = pool[i];
     if(scope && scope!=="all" && e.subject!==scope) continue;
     const inTitle = e.title.toLowerCase().indexOf(q) !== -1;
     const inText  = e.text.toLowerCase().indexOf(q) !== -1;
     if(!inTitle && !inText) continue;
 
-    const place = e.kind + "|" + (e.lessonId || (e.week + "." + e.dayIdx)) + "|" + e.title;
+    /* Everything that identifies a destination, so two different pages can
+       never collapse into one result just because both lack a lessonId. */
+    const place = [e.kind, e.lessonId, e.week, e.dayIdx, e.day, e.part,
+                   e.yogaWeek, e.practiceId, e.sessionId, e.safety, e.noteId,
+                   e.label, e.title].join("|");
     const prev = byPlace.get(place);
     if(!prev){
       // A title match is what you usually want, so it sorts first.
@@ -169634,6 +169796,41 @@ function gotoSearchHit(e){
     activeLessonId = e.lessonId;
     switchView("lessons");
     renderLessons();
+  }else if(e.kind === "webdev-day" || e.kind === "webdev-week"){
+    webDevPage = (e.kind === "webdev-day")
+      ? {mode:"day", week:e.week, day:e.day}
+      : {mode:"week", week:e.week, day:1};
+    switchView("webdev");
+    renderWebDevelopment();
+  }else if(e.kind === "cyber-day" || e.kind === "cyber-week" || e.kind === "cyber-safety"){
+    if(e.kind === "cyber-safety") cyberPage = {mode:"safety-lesson", week:1, day:1, lesson:e.safety};
+    else if(e.kind === "cyber-day") cyberPage = {mode:"day", week:e.week, day:e.day};
+    else cyberPage = {mode:"week", week:e.week, day:1};
+    switchView("quiz");
+    renderCybersecurityRoadmap();
+  }else if(e.subject === "yoga" || e.kind === "gita"){
+    if(e.kind === "yoga-week") yogaPage = {mode:"week", id:String(e.yogaWeek), duration:yogaPage.duration};
+    else if(e.kind === "yoga-practice") yogaPage = {mode:"program", id:null, duration:yogaPage.duration};
+    else if(e.kind === "yoga-session") yogaPage = {mode:"session", id:e.sessionId, duration:yogaPage.duration};
+    else if(e.kind === "yoga-pose") yogaPage = {mode:"poses", id:null, duration:yogaPage.duration};
+    else if(e.kind === "yoga-meditation") yogaPage = {mode:"meditations", id:null, duration:yogaPage.duration};
+    else yogaPage = {mode:"gita", id:null, duration:yogaPage.duration};
+    switchView("lessons");
+    renderYoga();
+  }else if(e.kind === "note"){
+    activeNoteId = e.noteId;
+    switchView("notes");
+    renderNotesList(); renderNoteDetail();
+  }else if(e.kind === "journal"){
+    switchView("journal");
+  }else if(e.kind === "wisdom"){
+    switchView("wisdom");
+  }else if(e.kind === "todo"){
+    switchView("todo");
+  }else if(e.kind === "card"){
+    switchView("flashcards");
+  }else if(e.kind === "quizbank"){
+    switchView("quiz");
   }else{
     courseView = (e.kind === "day")
       ? { mode:"day", week:e.week, dayIdx:e.dayIdx, part:e.part||0 }
@@ -169673,9 +169870,9 @@ function openSearch(scope){
   const japaneseOnly=scope==="japanese";
   openModal(
     '<h2>' + (japaneseOnly ? 'Search Japanese' : 'Search Study Hub') + '</h2>'
-    + '<input type="search" id="searchInput" placeholder="' + (japaneseOnly ? 'Try: 財布, てしまう, हराउनु, transitive' : 'Try: dictionary, 財布, IndexError, て-form') + '" '
+    + '<input type="search" id="searchInput" placeholder="' + (japaneseOnly ? 'Try: 財布, てしまう, हराउनु, transitive' : 'Try: dictionary, pranayama, phishing, flexbox, IndexError') + '" '
     + 'autocomplete="off" autocorrect="off" spellcheck="false">'
-    + '<div class="sr-hint">' + (japaneseOnly ? 'Searches Japanese words, readings, kanji, grammar, examples, conversations and full sentences.' : 'Searches Python and Japanese lessons, including code, words, kanji and sentences.') + '</div>'
+    + '<div class="sr-hint">' + (japaneseOnly ? 'Searches Japanese words, readings, kanji, grammar, examples, conversations and full sentences.' : 'Searches everything: Python, Web Development, Cybersecurity, Japanese, Yoga and the Gita \u2014 and your own notes, journal, Life Lessons, to-dos, flashcards and quizzes.') + '</div>'
     + '<div class="sr-list" id="searchResults"></div>', true);
 
   const input = document.getElementById("searchInput");
