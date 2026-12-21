@@ -169829,10 +169829,16 @@ function buildSearchIndex(){
       idx.push({kind:"business-week", subject:"business", label:"Business \u00b7 Week " + wk.week,
                 title:wk.title, text:[wk.title, wk.checkpoint].filter(Boolean).join(" "), week:wk.week});
       wk.days.forEach(function(d){
+        /* Where a lesson exists its body is the searchable text, so a term
+           explained only inside the teaching can still be found. */
+        const L = (typeof BUSINESS_TEACH !== "undefined") ? BUSINESS_TEACH[wk.week + "." + d.day] : null;
+        const text = L
+          ? [d.focus, L.title, L.objective].concat(L.sections.map(sectionText)).join(" ")
+          : [d.focus, (d.topics||[]).join(" ")].join(" ");
         idx.push({kind:"business-day", subject:"business",
                   label:"Business \u00b7 Week " + wk.week + " \u00b7 Day " + d.day,
-                  title:d.focus, text:[d.focus, (d.topics||[]).join(" ")].join(" "),
-                  week:wk.week, day:d.day});
+                  title:(L ? L.title : d.focus), text:text,
+                  lessonId:(L ? L.id : null), week:wk.week, day:d.day});
       });
     });
     ["books","videos"].forEach(function(kind){
@@ -192452,6 +192458,606 @@ const BUSINESS_LIBRARY = {
  ]
 };
 
+const BUSINESS_TEACH = {
+ "1.1": {
+  "id": "business:1.1",
+  "title": "A business is an exchange",
+  "objective": "Describe any business as an exchange with three parts, and write down the exchange your own yoga studio would offer.",
+  "sections": [
+   {
+    "t": "h",
+    "v": "Part 1 · The whole thing in one sentence"
+   },
+   {
+    "t": "p",
+    "v": "Business is talked about as though it were a separate talent, like perfect pitch, that some people are born with. It is not. Underneath the vocabulary there is one simple arrangement, and once you can see it you can see it everywhere — in a tea shop, in a hospital, in a yoga studio."
+   },
+   {
+    "t": "new",
+    "v": "Business",
+    "note": "An arrangement where you regularly give people something they want, they give you money in return, and what you receive is more than what it cost you to provide. All three parts matter: regularly, they want it, and more than it cost."
+   },
+   {
+    "t": "key",
+    "v": "A business is an exchange that repeats and leaves something over."
+   },
+   {
+    "t": "p",
+    "v": "Take that apart. Three things have to be true at the same time, and a business fails when any one of them stops being true:"
+   },
+   {
+    "t": "ex",
+    "v": "1. Someone has a problem.\n2. You solve it.\n3. They pay you more than it cost you to solve it."
+   },
+   {
+    "t": "p",
+    "v": "Notice what is not in that list. Your qualification is not in it. How much you love yoga is not in it. How hard you worked is not in it. Those things may help you do step 2 well, but on their own they are not a business. This is the single most useful idea in the whole year, and it is worth sitting with before you move on."
+   },
+   {
+    "t": "new",
+    "v": "Customer",
+    "note": "The person who pays. Worth separating from the person who benefits, because they are not always the same: a husband who buys his wife a course of classes is the customer; she is the student. When they differ, you often have to convince both."
+   },
+   {
+    "t": "h",
+    "v": "Part 2 · “Problem” is not an insult"
+   },
+   {
+    "t": "p",
+    "v": "People new to business flinch at the word problem. They hear it as a criticism of the customer. In business language it means something much milder: anything a person wants to be different and has not managed to change on their own. It can be small, and it can be pleasant."
+   },
+   {
+    "t": "ex",
+    "v": "My lower back aches by Thursday.\nI cannot get to sleep; my head keeps going.\nI want one hour a week where nobody needs anything from me.\nI am forty and I can no longer touch my toes, and it bothers me."
+   },
+   {
+    "t": "p",
+    "v": "Every one of those is a problem in the business sense, and every one of them can be answered by a yoga class. But note that the person described them in terms of their own life, not in terms of yoga. They did not say “I need vinyasa.” They said their back hurts. You will come back to this difference again and again this year, most directly in week 16."
+   },
+   {
+    "t": "warn",
+    "v": "The problem has to be theirs, not yours. “I want to teach yoga” and “I want to open a studio” are your problems. They are perfectly good reasons to do this — but nobody pays you to solve them. Keep the two lists apart in your head."
+   },
+   {
+    "t": "h",
+    "v": "Part 3 · Why “more than it cost you” is in the definition"
+   },
+   {
+    "t": "p",
+    "v": "You could run classes that people love and still have to stop within a year. That happens constantly, and it is usually arithmetic rather than bad luck. If every class costs you more to put on than it brings in, then every class you teach moves you a step closer to stopping — and the more popular you are, the faster you get there."
+   },
+   {
+    "t": "new",
+    "v": "Cost",
+    "note": "Everything you give up to deliver the thing: the room hire, the electricity, the props, the laundry, the booking fee the payment company takes, and your own hours. Beginners usually count the rent and forget the rest. You will build a complete list in week 35."
+   },
+   {
+    "t": "p",
+    "v": "Here is the arithmetic in its smallest form. Suppose you hire a hall for one class:"
+   },
+   {
+    "t": "code",
+    "v": "Room hire for the hour      1,500\nMats and cleaning             200\n                            -----\nCost of putting on the class 1,700\n\n8 students x 250 each       2,000\n                            -----\nLeft over                     300",
+    "lang": "text"
+   },
+   {
+    "t": "p",
+    "v": "Three hundred is what the exchange left over. It is not your wage yet — tax has not been taken out, nothing has been set aside for the months when fewer people come, and your own hours have not been paid for. But it is on the right side of zero, and that is the difference between a business and an expensive hobby."
+   },
+   {
+    "t": "new",
+    "v": "Hobby, in the business sense",
+    "note": "Something you do because you want to, where money flows outward. There is nothing wrong with a hobby. The danger is only in believing you have a business when the numbers say hobby, because then you plan as though it will support you."
+   },
+   {
+    "t": "p",
+    "v": "Now change one number. Four students instead of eight:"
+   },
+   {
+    "t": "code",
+    "v": "Cost of putting on the class 1,700\n4 students x 250 each       1,000\n                            -----\nLeft over                    -700",
+    "lang": "text"
+   },
+   {
+    "t": "p",
+    "v": "Same teacher, same class, same effort — and a loss of seven hundred. Nothing about your yoga changed. What changed was how many people came, which is a marketing question, and what the room cost, which is week 44. Almost everything you will study this year is one of those two levers."
+   },
+   {
+    "t": "key",
+    "v": "When a business fails, the yoga was usually fine. The arithmetic was not."
+   },
+   {
+    "t": "h",
+    "v": "Part 4 · Write your own exchange"
+   },
+   {
+    "t": "p",
+    "v": "Now do it for yourself. Do not aim for a good answer — aim for an honest one. You will rewrite this many times before week 52, and the first version is supposed to be rough."
+   },
+   {
+    "t": "ex",
+    "v": "Write three lines in your notes:\n\n1. The problem — what is wrong in the life of the person who would come to me?\n2. The solution — what do I actually give them?\n3. The exchange — what do they pay, and roughly what would it cost me to deliver?"
+   },
+   {
+    "t": "tip",
+    "v": "If you cannot fill in line 1 without describing yoga, you have written your side of the exchange twice. Try again, this time saying only what the person's week is like before they meet you."
+   },
+   {
+    "t": "warn",
+    "v": "Do not worry yet about whether the numbers in line 3 are right. You almost certainly cannot know them today. Write your best guess and mark it as a guess — week 35 and week 36 exist to replace it with something real."
+   }
+  ],
+  "reflection": "Which of the three parts of the exchange is least clear to you right now — the problem, the solution, or the money? Write that down. It tells you which part of this year you will need to work hardest at.",
+  "quiz": [
+   {
+    "q": "A teacher runs beautiful, well-attended classes but closes after a year. Which explanation is most likely?",
+    "options": [
+     "The yoga was not good enough",
+     "More went out than came in",
+     "The students were not committed",
+     "She did not have enough qualifications"
+    ],
+    "correct": 1,
+    "why": "Closures are usually arithmetic, not quality. A full room still loses money if the cost of putting the class on is higher than what the room pays."
+   },
+   {
+    "q": "Which of these is a problem in the business sense?",
+    "options": [
+     "I want to open a studio",
+     "I trained for two years in hatha yoga",
+     "I cannot sleep; my mind will not stop",
+     "I love teaching people"
+    ],
+    "correct": 2,
+    "why": "A problem belongs to the customer and is described in terms of their life. The other three are all about you — real and important, but nobody pays to solve them."
+   },
+   {
+    "q": "A class costs 1,700 to put on and six students pay 250 each. What is left over?",
+    "options": [
+     "1,500",
+     "-200",
+     "200",
+     "1,700"
+    ],
+    "correct": 1,
+    "why": "Six times 250 is 1,500, against a cost of 1,700, so the class loses 200. The same class with eight students would have made 300. Attendance is the lever."
+   }
+  ]
+ },
+ "1.2": {
+  "id": "business:1.2",
+  "title": "Value, price and cost",
+  "objective": "Tell apart the three numbers in any sale — what it is worth to them, what they pay, and what it costs you — and explain why they must sit in that order.",
+  "sections": [
+   {
+    "t": "h",
+    "v": "Part 1 · Three numbers, not one"
+   },
+   {
+    "t": "p",
+    "v": "Yesterday's exchange had money in it, treated as a single thing. It is actually three different numbers, and almost every pricing mistake people make comes from blurring two of them together. Today you separate them. They are easy to tell apart once named, and surprisingly hard to keep apart in practice."
+   },
+   {
+    "t": "new",
+    "v": "Value",
+    "note": "What the thing is worth to the person receiving it, measured in their life rather than in money. It is subjective: the same class is worth very little to someone who is not in pain and a great deal to someone who has not slept properly in a month."
+   },
+   {
+    "t": "new",
+    "v": "Price",
+    "note": "The number you ask for. This is the only one of the three that you choose directly, which is why it attracts all the anxiety."
+   },
+   {
+    "t": "new",
+    "v": "Cost",
+    "note": "What it takes you to deliver — met yesterday. Unlike value it is not a matter of opinion; it can be added up, though people routinely add it up wrong by leaving their own time out."
+   },
+   {
+    "t": "key",
+    "v": "Value ≥ Price > Cost. Every lasting sale sits in that order."
+   },
+   {
+    "t": "p",
+    "v": "Read the order slowly, because each gap does a different job:"
+   },
+   {
+    "t": "ex",
+    "v": "Value is at least the price — otherwise the student feels cheated and does not come back.\nPrice is above the cost — otherwise you cannot keep teaching.\n\nThe gap between value and price is their reason to buy.\nThe gap between price and cost is your reason to keep going."
+   },
+   {
+    "t": "p",
+    "v": "A sale that lasts needs both gaps open. Close the first and you have a student who quietly stops attending. Close the second and you have a studio that quietly closes."
+   },
+   {
+    "t": "h",
+    "v": "Part 2 · The gap you cannot see"
+   },
+   {
+    "t": "p",
+    "v": "Cost and price are visible to you. Value is not — it lives inside the other person. This is the single biggest reason teachers underprice. You know exactly what the hour costs you and exactly what you charge, so those two numbers feel solid, and the third one you simply guess at using yourself as the measuring stick."
+   },
+   {
+    "t": "warn",
+    "v": "Pricing by what you personally would be willing to pay is pricing for a customer who is you. You are not your customer. You already know yoga, you can practise alone, and you probably have less money than someone who works five days a week and cannot sleep."
+   },
+   {
+    "t": "p",
+    "v": "Here is the same class seen by two different people:"
+   },
+   {
+    "t": "code",
+    "v": "                       Office worker,   Fellow teacher,\n                       back pain        practises daily\n\nWorth to them           high            low\nPrice you ask            250             250\nCost to you              210             210",
+    "lang": "text"
+   },
+   {
+    "t": "p",
+    "v": "The price and the cost are identical. The value is not even close. The first person may think 250 is cheap for an hour that lets them sleep; the second may think it is a lot for something they can do on their own floor. Same class, same price, two different judgements — and that is why week 5 makes you choose who your studio is actually for."
+   },
+   {
+    "t": "h",
+    "v": "Part 3 · Margin, in plain words"
+   },
+   {
+    "t": "new",
+    "v": "Margin",
+    "note": "The gap between price and cost, for one sale. If you charge 250 and the class costs you 210 per student, the margin is 40. It is the money the sale leaves behind to pay for everything that is not the class itself — rent in a quiet month, your own wage, a mat that wears out."
+   },
+   {
+    "t": "p",
+    "v": "Margin is the number that decides whether growing is good news. With a healthy margin, one more student makes you stronger. With a margin near zero, one more student makes you busier and no safer. With a negative margin, growth is actively dangerous — you work harder to lose faster."
+   },
+   {
+    "t": "sol",
+    "code": "Price per student            250\nCost per student            -210\n                            ----\nMargin per student            40\n\n20 students a week  x 40  =  800 a week\n                          = 3,200 a month\n\nStudio rent                 20,000 a month",
+    "lang": "text",
+    "why": "At a margin of 40, twenty students a week brings in 3,200 a month against rent of 20,000. The class is profitable and the studio is nowhere near surviving, both at once. That is not a contradiction — it is the difference between one sale working and the whole business working. Week 36 does this calculation properly and tells you exactly how many students the rent demands."
+   },
+   {
+    "t": "p",
+    "v": "Reveal that worked example only after you have tried the arithmetic yourself. The point is not the answer; it is noticing that a sale can be perfectly healthy while the business is nowhere near viable."
+   },
+   {
+    "t": "h",
+    "v": "Part 4 · Your three numbers"
+   },
+   {
+    "t": "ex",
+    "v": "For the class you would most like to teach, write:\n\nValue — in one sentence, what is it worth to the person, said in their words, not in yoga words.\nPrice — what you would charge today.\nCost — your honest guess at what delivering it costs you, your own hour included.\n\nThen check: is value above price, and price above cost? If either gap is closed, write one sentence on which number you would change and why."
+   },
+   {
+    "t": "tip",
+    "v": "Counting your own hour as a cost feels strange at first — it is not money leaving your pocket. Count it anyway. A price that only works because you are unpaid is a price that collapses the moment you need someone to cover for you."
+   }
+  ],
+  "reflection": "Which of your three numbers was hardest to write? If it was value, you need week 5 to 9 most. If it was cost, you need week 34 to 38 most. Note which, and come back to this line when you reach that phase.",
+  "quiz": [
+   {
+    "q": "Which order must the three numbers sit in for a sale to last?",
+    "options": [
+     "Price ≥ Value > Cost",
+     "Value ≥ Price > Cost",
+     "Cost > Price ≥ Value",
+     "Value ≥ Cost > Price"
+    ],
+    "correct": 1,
+    "why": "Value at least the price gives the student a reason to return; price above cost gives you a reason to continue. Both gaps have to stay open."
+   },
+   {
+    "q": "You charge 250 and it costs you 210 per student. What is the margin?",
+    "options": [
+     "250",
+     "40",
+     "210",
+     "460"
+    ],
+    "correct": 1,
+    "why": "Margin is price minus cost for one sale: 250 - 210 = 40. It is what the sale leaves behind for everything that is not the class itself."
+   },
+   {
+    "q": "Why is pricing by what you would personally be willing to pay unreliable?",
+    "options": [
+     "It is always too high",
+     "Your value is not your customer's value",
+     "Prices should match competitors exactly",
+     "Customers never know what they want"
+    ],
+    "correct": 1,
+    "why": "Value is subjective. You already know yoga and can practise alone, so a class is worth less to you than to someone in pain who cannot. Using yourself as the measure usually prices too low."
+   }
+  ]
+ },
+ "1.3": {
+  "id": "business:1.3",
+  "title": "Why most small businesses close",
+  "objective": "Name the three usual causes of closure, and say which of the three your own plan is currently most exposed to.",
+  "sections": [
+   {
+    "t": "h",
+    "v": "Part 1 · The comfortable explanation, and the real one"
+   },
+   {
+    "t": "p",
+    "v": "When a studio closes, the explanation that circulates is usually about the market: there were too many studios, people stopped going out, the economy was bad. Sometimes that is true. More often it is one of three things, and all three are visible early if you are willing to look."
+   },
+   {
+    "t": "key",
+    "v": "Businesses close because nobody came, because the money ran out, or because the owner did."
+   },
+   {
+    "t": "p",
+    "v": "Those are not three unrelated accidents. They are the three parts of yesterday's exchange breaking, one each."
+   },
+   {
+    "t": "h",
+    "v": "Part 2 · Nobody came"
+   },
+   {
+    "t": "p",
+    "v": "The most common cause by a distance. The owner built the thing they wanted to build, then went looking for people who wanted it, and found fewer than they needed. Note the order. The looking happened after the building, when it was expensive to change anything."
+   },
+   {
+    "t": "warn",
+    "v": "The dangerous version of this is not silence. It is friendly encouragement. People who like you will say your idea sounds lovely, and none of that is evidence. Week 7 teaches you how to ask questions that produce evidence instead of kindness."
+   },
+   {
+    "t": "p",
+    "v": "The protection is cheap and it is mostly conversation. Find out whether people want it before the lease is signed, not after. Weeks 5 to 9 are entirely about this, and they come early in the year on purpose."
+   },
+   {
+    "t": "h",
+    "v": "Part 3 · The money ran out"
+   },
+   {
+    "t": "p",
+    "v": "This one surprises people most, because it can happen to a studio that is doing well. The reason is that earning and being paid are not the same event, and bills do not wait for the gap to close."
+   },
+   {
+    "t": "new",
+    "v": "Cash flow",
+    "note": "The actual movement of money in and out of your account, by date. Different from profit, which only asks whether you earned more than you spent over a period. A studio can be profitable over the year and still be unable to pay February's rent in February. Week 34 goes through this properly."
+   },
+   {
+    "t": "new",
+    "v": "Fixed cost",
+    "note": "A cost that arrives whether or not anyone turns up: rent, insurance, your booking software. These are what make an empty week genuinely dangerous rather than merely disappointing."
+   },
+   {
+    "t": "new",
+    "v": "Variable cost",
+    "note": "A cost that only happens when a student does: the payment company's fee, the towel that needs washing. These shrink when the room is quiet, which is why they are much less frightening than fixed costs."
+   },
+   {
+    "t": "p",
+    "v": "The shape of the danger is easiest to see across a quiet stretch:"
+   },
+   {
+    "t": "code",
+    "v": "Month     In        Out       Account\n\nJan     42,000    38,000     +4,000\nFeb     21,000    38,000    -13,000\nMar     19,000    38,000    -32,000",
+    "lang": "text"
+   },
+   {
+    "t": "p",
+    "v": "Nothing changed about the quality of the teaching. Two quiet months — a festival, an illness, a cold stretch — and the account is thirty-two thousand short, because the thirty-eight thousand going out barely moved. That is what fixed costs do, and it is the main reason week 44 treats a lease as the decision that traps people."
+   },
+   {
+    "t": "key",
+    "v": "Profit is an opinion about a year. Cash is a fact about today."
+   },
+   {
+    "t": "h",
+    "v": "Part 4 · The owner ran out"
+   },
+   {
+    "t": "p",
+    "v": "The third cause gets the least attention and it is the one that applies most to a single-teacher studio. Teaching, cleaning, booking, chasing payments, posting, replying, covering the class nobody else can cover — one person doing all of it will eventually stop, and the business stops with them."
+   },
+   {
+    "t": "p",
+    "v": "This matters for you specifically, because you are building this beside another life and another course of study. A plan that only works if you never have a bad month is not a plan. Weeks 47 and 48 are about writing things down and bringing other people in, so that the studio does not depend entirely on you being well."
+   },
+   {
+    "t": "tip",
+    "v": "The early protection is not hiring anyone. It is choosing a scale you can survive. A small schedule you can keep for three years beats a full one you abandon in six months — the same reason this track is four days a week and not seven."
+   },
+   {
+    "t": "h",
+    "v": "Part 5 · Which one is coming for you"
+   },
+   {
+    "t": "ex",
+    "v": "Write the three causes down and rank them by how exposed your own plan is today:\n\nNobody came — how much evidence do I actually have that people want this?\nMoney ran out — what would I owe every month even if nobody came at all?\nThe owner ran out — what happens to the studio in a month when I am ill?\n\nPut a number 1 next to the one that worries you most. Keep this page; week 51 asks you to look at it again."
+   },
+   {
+    "t": "warn",
+    "v": "If all three feel equally distant, you have probably not made the plan concrete enough yet to be at risk from any of them. That is fine in week 1 — but notice it, rather than reading it as safety."
+   }
+  ],
+  "reflection": "Which of the three causes did you rank first, and what is the smallest thing you could do in the next month to reduce it? Write the action, not the worry.",
+  "quiz": [
+   {
+    "q": "Why can a profitable studio still fail to pay its rent?",
+    "options": [
+     "Profit is taxed before rent",
+     "Earning and being paid happen at different times",
+     "Rent is a variable cost",
+     "Profit does not include student fees"
+    ],
+    "correct": 1,
+    "why": "Profit measures a whole period; cash is about what is in the account on the day the bill arrives. The gap between the two is what closes otherwise healthy businesses."
+   },
+   {
+    "q": "Which of these is a fixed cost?",
+    "options": [
+     "The payment company's fee per booking",
+     "Washing a towel after a class",
+     "The monthly rent on the room",
+     "The mat a new student buys"
+    ],
+    "correct": 2,
+    "why": "Rent arrives whether or not anyone turns up. The other three only happen when a student does, so they shrink in a quiet month."
+   },
+   {
+    "q": "Friends tell you your studio idea sounds wonderful. What has this told you?",
+    "options": [
+     "Very little — encouragement is not evidence",
+     "That demand is confirmed",
+     "That your pricing is right",
+     "That you should sign the lease"
+    ],
+    "correct": 0,
+    "why": "People who like you will be kind about your idea. Evidence comes from what people have actually done and paid for, which is what week 7 teaches you to ask about."
+   }
+  ]
+ },
+ "1.4": {
+  "id": "business:1.4",
+  "title": "Write your one-line idea",
+  "objective": "Write a single sentence naming who your studio is for and what changes for them, and cut everything that is not needed to make it true.",
+  "sections": [
+   {
+    "t": "h",
+    "v": "Part 1 · Why one line"
+   },
+   {
+    "t": "p",
+    "v": "Three days of thinking now have to fit in one sentence. Not because short is fashionable, but because a sentence you cannot finish is a sign of a decision you have not made. Vagueness in the sentence is vagueness in the plan; the writing just makes it visible."
+   },
+   {
+    "t": "p",
+    "v": "You will also need this line constantly and in places where nobody will give you a paragraph: someone asks what you do, a form wants a one-line description, a landlord asks what the room is for."
+   },
+   {
+    "t": "new",
+    "v": "Positioning statement",
+    "note": "The formal name for this sentence — a short line saying who you serve and what makes you the right choice for them. You are writing a rough one today from instinct; week 15 builds it properly once you have talked to real people."
+   },
+   {
+    "t": "h",
+    "v": "Part 2 · The shape"
+   },
+   {
+    "t": "ex",
+    "v": "I help [a specific person] [change something specific] through [what you actually do]."
+   },
+   {
+    "t": "p",
+    "v": "Three slots. The third is the easy one and the one people spend all their effort on. The first two are where the work is, and the first is where almost everyone goes wrong."
+   },
+   {
+    "t": "warn",
+    "v": "The commonest failure is writing “everyone” in the first slot, usually disguised: “people who want to feel better”, “anyone looking for balance”. A sentence that describes everybody tells no particular person that it is about them — and more practically, it gives you no way to decide what time to run the class, what to charge, or where to put a poster."
+   },
+   {
+    "t": "p",
+    "v": "Compare these two:"
+   },
+   {
+    "t": "code",
+    "v": "A.  I help people improve their wellbeing through yoga.\n\nB.  I help office workers whose backs hurt by Thursday get\n    through the week without pain, through one evening class\n    near their office.",
+    "lang": "text"
+   },
+   {
+    "t": "p",
+    "v": "A is not wrong. It is simply unusable. It cannot tell you when to run the class — B says evening. It cannot tell you where — B says near offices. It cannot tell you what to put on a poster — B hands you the words. Every decision in the next fifty weeks gets easier with B and stays impossible with A."
+   },
+   {
+    "t": "key",
+    "v": "A good one-line idea makes decisions for you. If yours decides nothing, it is not specific enough yet."
+   },
+   {
+    "t": "h",
+    "v": "Part 3 · Narrow is not small"
+   },
+   {
+    "t": "p",
+    "v": "Choosing one kind of person feels like turning away everyone else, and in week 1 that feels reckless. It is not. The office worker in B will still have friends who are not office workers, and they will still come. What the narrow sentence changes is who you aim at and what you say — not who is allowed through the door."
+   },
+   {
+    "t": "tip",
+    "v": "You are choosing a starting point, not a permanent identity. Studios regularly begin with one clear group and widen later from a position of strength. Almost none succeed by starting wide."
+   },
+   {
+    "t": "p",
+    "v": "The practical test is whether the sentence rules anything out. If no possible student is excluded by your line, it has not made a choice."
+   },
+   {
+    "t": "h",
+    "v": "Part 4 · Write it, then cut it"
+   },
+   {
+    "t": "ex",
+    "v": "Write your sentence five times.\n\n1. The first one, however clumsy.\n2. Replace any word that could describe anyone with something specific.\n3. Say what changes for them, not what you do to them.\n4. Read it aloud. Cut anything you would not say out loud to a stranger.\n5. Write the shortest version that is still true."
+   },
+   {
+    "t": "sol",
+    "code": "1. I want to teach yoga to help people feel better.\n2. I want to teach yoga to office workers with back pain.\n3. I help office workers with back pain get through the\n   week without aching.\n4. I help office workers whose backs hurt by Thursday get\n   through the week without pain.\n5. Evening yoga for office workers whose backs hurt.",
+    "lang": "text",
+    "why": "Watch what each pass removes. Pass 2 kills “people”. Pass 3 turns “I teach” into what changes for them. Pass 4 swaps the flat phrase “back pain” for the way someone would actually describe it — which is the week 16 skill arriving early. Pass 5 is short enough for a sign, and it still rules people out, which is the test. Note that version 1 was about the teacher and version 5 is about the student; that shift is the whole exercise."
+   },
+   {
+    "t": "p",
+    "v": "Do your own five passes before opening that. A worked example read too early becomes a template you copy, and a copied sentence will not survive contact with a real customer."
+   },
+   {
+    "t": "warn",
+    "v": "Do not polish this into something that sounds impressive. You are going to read it to actual people in week 7, and anything you cannot say with a straight face will not survive that. Plain and slightly awkward beats smooth and borrowed."
+   },
+   {
+    "t": "h",
+    "v": "Part 5 · Week 1 is done"
+   },
+   {
+    "t": "p",
+    "v": "You now have the exchange written down, three numbers for it, a ranked list of what is most likely to kill it, and one sentence describing it. That is a real starting position, and it took four sittings."
+   },
+   {
+    "t": "p",
+    "v": "Keep all four pages together. Week 9 asks you to compare this sentence with what actual people tell you, and the gap between the two is usually the most useful thing that happens all year. Expect to be wrong about something — being wrong on paper in week 1 is free."
+   }
+  ],
+  "reflection": "Write your final sentence here, and under it the date. When you reach week 9, you will write it again without looking at this one, and compare. The difference is what talking to real people did to your idea.",
+  "quiz": [
+   {
+    "q": "What is wrong with “I help people who want to feel better through yoga”?",
+    "options": [
+     "It is too short",
+     "It excludes too many people",
+     "It describes everyone, so it decides nothing",
+     "It does not mention a price"
+    ],
+    "correct": 2,
+    "why": "A line that fits everybody cannot tell you when to run the class, where to advertise, or what to say. A useful one-line idea makes decisions for you."
+   },
+   {
+    "q": "Why does choosing one narrow group not mean turning other students away?",
+    "options": [
+     "Because you can change it later anyway",
+     "It chooses who you aim at, not who may come",
+     "Because narrow groups are large",
+     "Because most people ignore marketing"
+    ],
+    "correct": 1,
+    "why": "The sentence directs your aim and your words. Anyone who finds you is still welcome; the narrowness is about where you point, not who is allowed in."
+   },
+   {
+    "q": "What is the practical test of whether your one-line idea is specific enough?",
+    "options": [
+     "It rules some possible students out",
+     "It is under ten words",
+     "It mentions the style of yoga",
+     "It sounds professional"
+    ],
+    "correct": 0,
+    "why": "If no possible student is excluded by the line, no choice has actually been made. Exclusion is the evidence that a decision happened."
+   }
+  ]
+ }
+};
+
+/* A day with a written lesson renders it in full; the rest keep their
+   topic list, so weeks that are still roadmap-only are unaffected. */
+function businessLesson(week, day){ return BUSINESS_TEACH[week + "." + day] || null; }
+
 let businessPage = {mode:"overview", week:1, day:1};
 
 function businessWeek(n){ return BUSINESS_ROADMAP.find(function(w){return w.week===Number(n);}) || BUSINESS_ROADMAP[0]; }
@@ -192540,15 +193146,26 @@ function businessAddForm(kind){
 
 function businessDayHtml(week, day){
   const key = businessDayKey(week.week, day.day);
+  const lesson = businessLesson(week.week, day.day);
+
+  /* With a lesson: the objective, the teaching, then the quiz. Without one:
+     the topic list, which is what every roadmap-only week still shows. */
+  const taught = lesson
+    ? '<div class="ls-obj"><div class="ls-obj-lab">What you will be able to do</div>'
+      + '<div class="ls-obj-text">' + escapeHtml(lesson.objective) + '</div></div>'
+      + renderSections(lesson.sections, key)
+      + renderLessonQuiz(lesson)
+    : '<section class="cyber-day-topics"><h3>What to work through</h3><ul class="ex-list">'
+      + day.topics.map(function(t){return '<li>' + escapeHtml(t) + '</li>';}).join('')
+      + '</ul></section>';
+
   return '<button type="button" class="back-link" data-biz-week="' + week.week + '">\u2190 Week ' + week.week + '</button>'
     + '<div class="week-header"><div class="wh-eyebrow">Week ' + week.week + ' \u00b7 Day ' + day.day + ' of 4 \u00b7 about ' + week.minutes + ' min</div>'
-    + '<h1>' + escapeHtml(day.focus) + '</h1><p class="wh-goal">' + escapeHtml(week.title) + '</p></div>'
-    + '<section class="cyber-day-topics"><h3>What to work through</h3><ul class="ex-list">'
-    + day.topics.map(function(t){return '<li>' + escapeHtml(t) + '</li>';}).join('')
-    + '</ul></section>'
+    + '<h1>' + escapeHtml(lesson ? lesson.title : day.focus) + '</h1><p class="wh-goal">' + escapeHtml(week.title) + '</p></div>'
+    + taught
     + '<div class="ls-box ls-key"><b>This week you should end up able to</b>' + escapeHtml(week.checkpoint) + '</div>'
     + renderSections([{t:"h", v:"My notes for this day", noteKey:key + "|day-notes"},
-                      {t:"p", v:"Write what you decided, not what you read. A decision you can act on is the point of every day here."}], key)
+                      {t:"p", v:lesson ? lesson.reflection : "Write what you decided, not what you read. A decision you can act on is the point of every day here."}], key)
     + '<div class="cyber-day-navigation">'
     + '<button type="button" class="btn secondary" data-biz-step="-1"' + ((week.week===1 && day.day===1) ? ' disabled' : '') + '>\u2190 Previous day</button>'
     + '<button type="button" class="btn' + (lessonDone(key) ? ' secondary' : '') + '" data-biz-done="' + escapeAttr(key) + '">'
@@ -192641,6 +193258,8 @@ function renderBusiness(){
     businessPage.day = day.day;
     body.innerHTML = businessDayHtml(week, day);
     wireRevealButtons(body);
+    const lesson = businessLesson(week.week, day.day);
+    if(lesson) wireLessonQuiz(body, lesson);
     if(typeof wireHeadNotes === "function") wireHeadNotes(body);
     body.querySelectorAll('[data-biz-week]').forEach(function(b){ b.onclick=function(){ businessPage={mode:"week", week:Number(b.dataset.bizWeek), day:1}; update(); }; });
     body.querySelectorAll('[data-biz-done]').forEach(function(b){ b.onclick=function(){ toggleLessonDone(b.dataset.bizDone); renderBusiness(); }; });
