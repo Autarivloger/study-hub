@@ -2172,6 +2172,18 @@ body:not(.games-focus) .learning-resume .btn{background:linear-gradient(145deg,#
 #webDevelopmentBody .week-header h2{font-size:25px;line-height:1.4;overflow-wrap:anywhere}
 @media(max-width:1000px){.webdev-start{align-items:flex-start;flex-direction:column;gap:16px}}
 @media(max-width:760px){#webDevelopmentBody{padding:20px 18px}.webdev-start{padding:18px}.webdev-start h2{font-size:20px}#webDevelopmentBody .cyber-heading h1{font-size:24px}#webDevelopmentBody .week-header h2{font-size:22px}}
+/* MARKETING & BUSINESS */
+/* The whole app paints colour from tokens; a bare <a> would fall back to the
+   browser's default blue and read as foreign in both themes. */
+#businessBody{padding:24px 26px}
+#businessBody a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+#businessBody a:hover{text-decoration-thickness:2px}
+.biz-resource{margin:0 0 12px}
+.biz-resource h3{margin:0 0 2px;font-size:17px;line-height:1.35}
+.biz-resource .ls-box{margin:10px 0}
+@media(max-width:760px){#businessBody{padding:20px 18px}}
+/* MARKETING & BUSINESS END */
+
 /* WEB DEVELOPMENT STYLE END */
 
 /* COMPACT WORKSPACE STYLE START */
@@ -2669,6 +2681,7 @@ JavaScript is turned off in this browser, so Study Hub cannot run. Enable JavaSc
 <nav id="tabnav" aria-label="Sections">
   <button type="button" class="active" data-view="course" aria-current="page"><span class="ic" aria-hidden="true">·</span>Python</button>
   <button type="button" data-view="webdev" aria-label="Web Development"><span class="ic" aria-hidden="true">·</span>Web Dev</button>
+  <button type="button" data-view="business" aria-label="Marketing and Business"><span class="ic" aria-hidden="true">·</span>Business</button>
   <button type="button" class="" data-view="japanese"><span class="ic" aria-hidden="true">·</span>Japanese</button>
   <button type="button" class="" data-view="quiz"><span class="ic" aria-hidden="true">·</span>Cybersecurity</button>
   <button type="button" class="" data-view="reviews"><span class="ic" aria-hidden="true">·</span>Reviews</button>
@@ -2691,6 +2704,7 @@ JavaScript is turned off in this browser, so Study Hub cannot run. Enable JavaSc
     <div class="nav-group-label">Learn</div>
     <button type="button" class="nav-item active" data-view="course" aria-current="page"><span class="ic" aria-hidden="true">·</span><span class="nav-label">Python Course</span></button>
     <button type="button" class="nav-item" data-view="webdev"><span class="ic" aria-hidden="true">·</span><span class="nav-label">Web Development</span></button>
+    <button type="button" class="nav-item" data-view="business"><span class="ic" aria-hidden="true">·</span><span class="nav-label">Marketing &amp; Business</span></button>
     <button type="button" class="nav-item" data-view="japanese"><span class="ic" aria-hidden="true">·</span><span class="nav-label">Japanese Language</span></button>
     <button type="button" class="nav-item" data-view="quiz"><span class="ic" aria-hidden="true">·</span><span class="nav-label">Cybersecurity</span></button>
     <div class="nav-group-label">Practise</div>
@@ -2711,6 +2725,9 @@ JavaScript is turned off in this browser, so Study Hub cannot run. Enable JavaSc
   </div>
 
   <div id="content" role="main" tabindex="-1">
+
+    <!-- MARKETING & BUSINESS -->
+    <div class="view" id="view-business"><div id="businessBody"></div></div>
 
     <!-- WEB DEVELOPMENT ROADMAP -->
     <div class="view" id="view-webdev"><div id="webDevelopmentBody"></div></div>
@@ -6625,6 +6642,9 @@ function applyDefaults(d){
   d.lessonsDone = d.lessonsDone || {};   // lessonId -> ISO completion date
   d.lessonQuizScores = d.lessonQuizScores || {};  // lessonId -> best quiz %
   d.headNotes = d.headNotes || {};   // "context|heading-slug" -> your own note
+  d.businessLibrary = d.businessLibrary || { books:[], videos:[] };   // books and videos you add yourself
+  d.businessLibrary.books = d.businessLibrary.books || [];
+  d.businessLibrary.videos = d.businessLibrary.videos || [];
   d.lastSeen = d.lastSeen || null;   // the exact page you were last reading
   d.likedSongs = d.likedSongs || [];   // {id, title, url, lang, era, added}
   if(!d.likedFolders || typeof d.likedFolders !== "object" || Array.isArray(d.likedFolders)) d.likedFolders = {};
@@ -6841,7 +6861,7 @@ function confirmDialog(message, onYes){
 }
 
 /* ============ Navigation ============ */
-const views = ["webdev","games","sokoban","sudoku","chess","course","lessons","journal","wisdom","liked","typing","japanese","reviews","notes","timer","flashcards","todo","quiz"];
+const views = ["business","webdev","games","sokoban","sudoku","chess","course","lessons","journal","wisdom","liked","typing","japanese","reviews","notes","timer","flashcards","todo","quiz"];
 function switchView(name){
   /* GITA BOOK LEAVE */ if(name!=="lessons" && typeof gitaBookLeave==="function")gitaBookLeave();
   if(name!=="japanese")jpStopSpeech();
@@ -6851,7 +6871,7 @@ function switchView(name){
   });
   document.querySelectorAll("#sidebar .nav-item").forEach(b=>{const active=b.dataset.view===navigationName;b.classList.toggle("active",active);b.setAttribute("aria-current",active?"page":"false");});
   document.querySelectorAll("#tabnav button").forEach(b=>{const active=b.dataset.view===navigationName;b.classList.toggle("active",active);b.setAttribute("aria-current",active?"page":"false");});
-  document.getElementById("brandTitle").textContent = {games:"Games", sokoban:"Sokoban", sudoku:"Sudoku", chess:"Chess", course:"Python Course", webdev:"Web Development", lessons:"Yoga & Meditation", journal:"Daily Journal", wisdom:"Life Lessons", liked:"I Liked", typing:"Typing", japanese:"Japanese Language", reviews:"Today's Review", notes:"Notes", timer:"Timer", flashcards:"Flashcards", todo:"To-Do", quiz:"Cybersecurity"}[name];
+  document.getElementById("brandTitle").textContent = {games:"Games", sokoban:"Sokoban", sudoku:"Sudoku", chess:"Chess", course:"Python Course", webdev:"Web Development", business:"Marketing & Business", lessons:"Yoga & Meditation", journal:"Daily Journal", wisdom:"Life Lessons", liked:"I Liked", typing:"Typing", japanese:"Japanese Language", reviews:"Today's Review", notes:"Notes", timer:"Timer", flashcards:"Flashcards", todo:"To-Do", quiz:"Cybersecurity"}[name];
   document.getElementById("backBtn").style.display = "none";
   gamesNavigate(name);
   if(name!=="sokoban")sokoCancelHint();
@@ -6864,6 +6884,7 @@ function switchView(name){
   if(name!=="lessons") yogaStopTimer();
   if(name==="course") renderCourse();
   if(name==="webdev") renderWebDevelopment();
+  if(name==="business") renderBusiness();
   if(name==="lessons") renderLessons();
   if(name==="journal") renderJournal();
   if(name==="wisdom") renderWisdom();
@@ -169802,6 +169823,26 @@ function buildSearchIndex(){
   });
 
 
+  /* ---- Marketing & Business ---- */
+  if(typeof BUSINESS_ROADMAP !== "undefined"){
+    BUSINESS_ROADMAP.forEach(function(wk){
+      idx.push({kind:"business-week", subject:"business", label:"Business \u00b7 Week " + wk.week,
+                title:wk.title, text:[wk.title, wk.checkpoint].filter(Boolean).join(" "), week:wk.week});
+      wk.days.forEach(function(d){
+        idx.push({kind:"business-day", subject:"business",
+                  label:"Business \u00b7 Week " + wk.week + " \u00b7 Day " + d.day,
+                  title:d.focus, text:[d.focus, (d.topics||[]).join(" ")].join(" "),
+                  week:wk.week, day:d.day});
+      });
+    });
+    ["books","videos"].forEach(function(kind){
+      (BUSINESS_LIBRARY[kind] || []).forEach(function(item){
+        idx.push({kind:"business-library", subject:"business", label:"Business \u00b7 Library",
+                  title:item.title, text:[item.title, item.author, item.channel, item.why, item.note].filter(Boolean).join(" ")});
+      });
+    });
+  }
+
   /* ---- Web Development ---- */
   if(typeof WEBDEV_TEACH === "object"){
     Object.keys(WEBDEV_TEACH).forEach(function(key){
@@ -170024,6 +170065,12 @@ function gotoSearchHit(e){
     activeLessonId = e.lessonId;
     switchView("lessons");
     renderLessons();
+  }else if(e.kind === "business-day" || e.kind === "business-week" || e.kind === "business-library"){
+    businessPage = (e.kind === "business-day") ? {mode:"day", week:e.week, day:e.day}
+                 : (e.kind === "business-week") ? {mode:"week", week:e.week, day:1}
+                 : {mode:"library", week:1, day:1};
+    switchView("business");
+    renderBusiness();
   }else if(e.kind === "webdev-day" || e.kind === "webdev-week"){
     webDevPage = (e.kind === "webdev-day")
       ? {mode:"day", week:e.week, day:e.day}
@@ -190326,6 +190373,2289 @@ function webDevLessonHtml(lesson){
     renderSections([{t:'h',v:'Day Notes',noteKey:context+'|day-notes'},{t:'p',v:lesson.reflection}],context)+'</section>'+
     '<div class="webdev-completion"><button type="button" class="btn'+(lessonDone(context)?' secondary':'')+'" data-webdev-done="'+escapeAttr(context)+'" aria-pressed="'+lessonDone(context)+'">'+(lessonDone(context)?'✓ Completed · tap to undo':'Mark lesson complete')+'</button><span>Your progress and notes are saved in this browser. Backup/import and configured sync include them.</span></div>';
 }
+/* ================= MARKETING & BUSINESS =================
+   A 52-week side track aimed at eventually running a yoga studio. Lighter
+   than the Python course on purpose: four study days a week, about forty
+   minutes a day, because this is the second goal and not the first.
+
+   The library holds a few starter resources whose links were actually
+   checked, each carrying an honest status, plus whatever books and videos
+   the user adds themselves (kept in DB.businessLibrary). */
+
+const BUSINESS_PATH = {
+ "title": "Marketing & Business",
+ "reviewed": "2026-12-22",
+ "years": [
+  {
+   "year": 1,
+   "start": 1,
+   "end": 52,
+   "title": "From nothing to a studio plan you could actually act on",
+   "focus": "Customers · Offer · Marketing · Money · Running a studio"
+  }
+ ],
+ "phases": [
+  {
+   "start": 1,
+   "end": 4,
+   "title": "What a business actually is"
+  },
+  {
+   "start": 5,
+   "end": 9,
+   "title": "Your customer, not everybody"
+  },
+  {
+   "start": 10,
+   "end": 14,
+   "title": "The offer, and what it costs"
+  },
+  {
+   "start": 15,
+   "end": 20,
+   "title": "Positioning and the message"
+  },
+  {
+   "start": 21,
+   "end": 27,
+   "title": "Getting found locally"
+  },
+  {
+   "start": 28,
+   "end": 33,
+   "title": "Content and social, honestly"
+  },
+  {
+   "start": 34,
+   "end": 38,
+   "title": "Money you can explain"
+  },
+  {
+   "start": 39,
+   "end": 43,
+   "title": "Selling, and keeping people"
+  },
+  {
+   "start": 44,
+   "end": 48,
+   "title": "Actually running a studio"
+  },
+  {
+   "start": 49,
+   "end": 52,
+   "title": "Your plan, written and tested"
+  }
+ ],
+ "references": [
+  {
+   "title": "SBA · Write your business plan",
+   "url": "https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan"
+  },
+  {
+   "title": "MIT OpenCourseWare · New Enterprises",
+   "url": "https://ocw.mit.edu/courses/15-390-new-enterprises-spring-2013/"
+  },
+  {
+   "title": "HubSpot Academy",
+   "url": "https://academy.hubspot.com/courses/digital-marketing"
+  },
+  {
+   "title": "Y Combinator Startup School",
+   "url": "https://www.startupschool.org/"
+  }
+ ]
+};
+const BUSINESS_ROADMAP = [
+ {
+  "week": 1,
+  "title": "What a business is, stripped of the mystique",
+  "checkpoint": "Explain in two sentences what a business does, using your own future studio as the example",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "A business is an exchange",
+    "topics": [
+     "someone has a problem",
+     "you solve it",
+     "they pay you more than it cost you"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Value, price and cost",
+    "topics": [
+     "what the student gets",
+     "what they pay",
+     "what it costs you to deliver"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Why most small businesses close",
+    "topics": [
+     "no customers, not bad yoga",
+     "running out of cash",
+     "the owner never asked anyone"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write your one-line idea",
+    "topics": [
+     "who it is for",
+     "what changes for them",
+     "keep it to one sentence"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 2,
+  "title": "The difference between a job, a freelance teacher and a studio",
+  "checkpoint": "Say which of the three you actually want, and why, in writing",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Teaching for someone else",
+    "topics": [
+     "no risk, no control",
+     "what you learn from it"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Teaching as a freelancer",
+    "topics": [
+     "your students, your prices",
+     "you are the product, and that is the limit"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Owning a studio",
+    "topics": [
+     "rent, staff, schedule",
+     "it keeps running when you are ill"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Choose, and write why",
+    "topics": [
+     "money, freedom and risk compared",
+     "you may change this later"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 3,
+  "title": "Where money comes from, and where it goes",
+  "checkpoint": "List every way a studio earns and every thing it pays for, from memory",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Revenue",
+    "topics": [
+     "drop-in classes",
+     "memberships",
+     "courses and workshops",
+     "private sessions",
+     "retreats"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Fixed costs",
+    "topics": [
+     "rent",
+     "insurance",
+     "licences",
+     "the bill that arrives whether anyone comes or not"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Variable costs",
+    "topics": [
+     "cover teachers",
+     "props and laundry",
+     "payment fees"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "The gap",
+    "topics": [
+     "revenue minus costs is not your salary",
+     "tax and reinvestment come first"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 4,
+  "title": "Reading a business like a learner",
+  "checkpoint": "Visit or study one real studio and write what you think its model is",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Pick one studio",
+    "topics": [
+     "near you, or online",
+     "note its classes and prices"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Work out its model",
+    "topics": [
+     "who comes",
+     "which class fills",
+     "what it sells besides classes"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Find its weak point",
+    "topics": [
+     "what would you do differently",
+     "and what would that cost"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write it up",
+    "topics": [
+     "one page",
+     "this is your first piece of market research"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 5,
+  "title": "Nobody sells to everybody",
+  "checkpoint": "Name one specific person your studio is for, in enough detail that you could recognise them",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Why 'everyone' fails",
+    "topics": [
+     "a message for everyone moves no one",
+     "price, time and place all follow from who"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Segments",
+    "topics": [
+     "beginners vs practitioners",
+     "office workers vs retired",
+     "pain relief vs fitness vs calm"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Pick one to start",
+    "topics": [
+     "you can add others later",
+     "start where you already have access"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write the person",
+    "topics": [
+     "age, work, day shape, what stops them coming"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 6,
+  "title": "What people actually want from yoga",
+  "checkpoint": "List the real reasons five people you know would attend, in their own words",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Stated vs real reason",
+    "topics": [
+     "'flexibility' often means 'my back hurts'",
+     "'stress' often means sleep"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "The job they hire you for",
+    "topics": [
+     "the thing they want to be true afterwards"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Fears that stop them",
+    "topics": [
+     "I am not flexible",
+     "I will be the worst in the room",
+     "cost and commitment"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Ask five people",
+    "topics": [
+     "use their words, not yours",
+     "write them down exactly"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 7,
+  "title": "Talking to people without selling",
+  "checkpoint": "Run three short conversations and write what surprised you",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "The research conversation",
+    "topics": [
+     "ask about their past, not your idea",
+     "never pitch"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Good questions",
+    "topics": [
+     "when did you last try",
+     "what happened",
+     "what would have to be true"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Bad questions",
+    "topics": [
+     "would you come to my studio",
+     "any yes here is worthless"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Do three",
+    "topics": [
+     "family does not count",
+     "write notes straight afterwards"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 8,
+  "title": "Where your people already are",
+  "checkpoint": "List five real places, online and offline, where your chosen person can be reached",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Offline",
+    "topics": [
+     "workplaces, clinics, colleges, temples, parks"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Online",
+    "topics": [
+     "local groups, neighbourhood apps, the two platforms they actually use"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Who already has them",
+    "topics": [
+     "physiotherapists, gyms, cafes, doctors"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Pick two to start",
+    "topics": [
+     "depth beats spread with no budget"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "title": "Writing what you learned",
+  "checkpoint": "Produce a one-page customer note you would be willing to show someone",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Collect the notes",
+    "topics": [
+     "from weeks 5 to 8"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Find the repeats",
+    "topics": [
+     "the same words from different people matter most"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Kill your assumptions",
+    "topics": [
+     "list what you believed that turned out wrong"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "One page",
+    "topics": [
+     "who, what they want, what stops them, where they are"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 10,
+  "title": "What you are actually selling",
+  "checkpoint": "Write your core offer as a sentence a stranger would understand",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "The class is not the product",
+    "topics": [
+     "the result is"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "One core offer first",
+    "topics": [
+     "a single clear thing beats a menu"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Name it plainly",
+    "topics": [
+     "avoid Sanskrit-only names for a beginner offer"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write it",
+    "topics": [
+     "who, what, how long, what changes"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 11,
+  "title": "Pricing without guessing",
+  "checkpoint": "Produce three prices for your offer and defend the middle one",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Cost-based",
+    "topics": [
+     "what it costs you, plus a margin"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Market-based",
+    "topics": [
+     "what three local studios charge"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Value-based",
+    "topics": [
+     "what the result is worth to them"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Three tiers",
+    "topics": [
+     "cheap, normal, premium — and why most should pick the middle"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 12,
+  "title": "Why cheap is dangerous",
+  "checkpoint": "Calculate how many students you need at two different prices",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "The discount trap",
+    "topics": [
+     "halving price does not double students"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Do the arithmetic",
+    "topics": [
+     "fixed costs divided by margin per student"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Trial offers done right",
+    "topics": [
+     "a first class, not a permanent low price"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write both numbers",
+    "topics": [
+     "and look at which is survivable"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 13,
+  "title": "Packages, memberships and courses",
+  "checkpoint": "Design one package and say what problem it solves for the student",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Drop-in vs membership",
+    "topics": [
+     "cash now vs predictable income"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Beginner courses",
+    "topics": [
+     "a start and an end date removes fear"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Why fixed terms work",
+    "topics": [
+     "commitment helps them, not just you"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Design one",
+    "topics": [
+     "weeks, price, what is included"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 14,
+  "title": "Testing the offer before you build it",
+  "checkpoint": "Describe your offer to five people and record the exact reaction",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "What a real test is",
+    "topics": [
+     "asking for a commitment, not an opinion"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Signals",
+    "topics": [
+     "asking the price is interest; 'sounds nice' is not"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Change one thing",
+    "topics": [
+     "price, length or promise — never all three"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Record it",
+    "topics": [
+     "what you said, what they said"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 15,
+  "title": "Positioning in one sentence",
+  "checkpoint": "Write: for [who], we are the [what] that [why different]",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "What positioning is",
+    "topics": [
+     "the space you hold in their head"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Against what",
+    "topics": [
+     "the gym, the app, doing nothing"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Honest difference",
+    "topics": [
+     "do not claim what you cannot do"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write the sentence",
+    "topics": [
+     "rewrite it five times",
+     "shortest version wins"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 16,
+  "title": "Words that work, words that do not",
+  "checkpoint": "Rewrite three sentences about your studio in plain language",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Jargon costs you beginners",
+    "topics": [
+     "vinyasa, pranayama, alignment — to whom?"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Features vs outcomes",
+    "topics": [
+     "60-minute hatha class vs sleep better this week"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Write like you speak",
+    "topics": [
+     "read it aloud; if you would not say it, cut it"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Rewrite three",
+    "topics": [
+     "your class description, your bio, your price page"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 17,
+  "title": "Your story, used properly",
+  "checkpoint": "Write 150 words on why you teach, without exaggerating",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Why founder stories work",
+    "topics": [
+     "trust comes before technique"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "What to leave out",
+    "topics": [
+     "anything you cannot stand behind"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "The reader is the hero",
+    "topics": [
+     "your story explains why you can help them"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write 150 words",
+    "topics": [
+     "read it to someone who knows you",
+     "ask if it sounds like you"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 18,
+  "title": "Brand basics without a designer",
+  "checkpoint": "Choose a name, two colours and one typeface, and write why",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "A brand is a promise",
+    "topics": [
+     "not a logo"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Name",
+    "topics": [
+     "sayable, spellable, searchable, not taken"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Look",
+    "topics": [
+     "two colours and one typeface is enough to start"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Check it is free",
+    "topics": [
+     "search the name, the domain and the handle"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 19,
+  "title": "Trust: proof you can show",
+  "checkpoint": "Collect three pieces of proof you could legitimately use",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Kinds of proof",
+    "topics": [
+     "testimonials, before and after, numbers, credentials"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Getting a testimonial",
+    "topics": [
+     "ask after a result, and ask a specific question"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "What is not allowed",
+    "topics": [
+     "medical claims, invented reviews"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Collect three",
+    "topics": [
+     "real, with permission"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 20,
+  "title": "Your one-page message",
+  "checkpoint": "Produce a single page you could hand to anyone",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Assemble",
+    "topics": [
+     "positioning, story, offer, price, proof"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Cut by half",
+    "topics": [
+     "every page is too long on the first draft"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Test it",
+    "topics": [
+     "give it to someone and ask what we do"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Fix what they misread",
+    "topics": [
+     "their confusion is your problem, not theirs"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 21,
+  "title": "How people look for a yoga class",
+  "checkpoint": "Write down the exact words someone would type to find you",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Search intent",
+    "topics": [
+     "yoga near me vs beginner yoga for back pain"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Local intent",
+    "topics": [
+     "near me, in [your area], open now"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Write ten real phrases",
+    "topics": [
+     "ask the people from week 7 what they would type"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Check what comes up",
+    "topics": [
+     "search them yourself and note who wins"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 22,
+  "title": "A free listing beats a website at first",
+  "checkpoint": "Create or draft a complete local business listing",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Why listings win locally",
+    "topics": [
+     "they appear above websites on a map search"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "What a complete listing needs",
+    "topics": [
+     "hours, photos, category, description, contact"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Photos matter most",
+    "topics": [
+     "the room, a class, you"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Draft every field",
+    "topics": [
+     "before you have premises, draft it on paper"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 23,
+  "title": "Reviews, honestly",
+  "checkpoint": "Write the exact words you will use to ask for a review",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Why reviews decide it",
+    "topics": [
+     "for a local service, more than any advert"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "How to ask",
+    "topics": [
+     "right after a good session, specific question, easy link"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Never buy or fake",
+    "topics": [
+     "it is detectable and it ends businesses"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Handle a bad one",
+    "topics": [
+     "reply once, calmly, in public"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 24,
+  "title": "The smallest useful website",
+  "checkpoint": "Sketch a one-page site: five sections, in order",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "What it must answer",
+    "topics": [
+     "what, for whom, where, when, how much, how to start"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Order of a page",
+    "topics": [
+     "promise, proof, offer, price, action"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "One call to action",
+    "topics": [
+     "book a first class — not five choices"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Sketch it on paper",
+    "topics": [
+     "you already have the Web Development track for the build"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 25,
+  "title": "Getting an email list started",
+  "checkpoint": "Decide what you would give in exchange for an email, and draft it",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Why email still wins",
+    "topics": [
+     "you own it; a platform can cut you off tomorrow"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "What to offer",
+    "topics": [
+     "a short beginner guide, a free first class, a 5-day plan"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Permission",
+    "topics": [
+     "ask clearly, let them leave easily"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Draft the thing",
+    "topics": [
+     "one page is enough"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 26,
+  "title": "Partnerships instead of advertising",
+  "checkpoint": "Write three partnership proposals you could actually send",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Who shares your customer",
+    "topics": [
+     "physio, cafe, salon, office, clinic"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "What you offer them",
+    "topics": [
+     "lead with their benefit, not yours"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Simple formats",
+    "topics": [
+     "a free taster for their clients, a joint workshop"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write three",
+    "topics": [
+     "short, specific, easy to say yes to"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 27,
+  "title": "Your first 30 students, planned",
+  "checkpoint": "Write a concrete plan to reach your first 30 students without ads",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Count the sources",
+    "topics": [
+     "people you know, partnerships, listing, local groups"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Be specific",
+    "topics": [
+     "names and places, not channels"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Set a date",
+    "topics": [
+     "a plan without a date is a wish"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Check it is enough",
+    "topics": [
+     "use the number from week 12"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 28,
+  "title": "Pick one platform, not five",
+  "checkpoint": "Choose one platform and justify it with where your person actually is",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Where your person is",
+    "topics": [
+     "from week 8, not from fashion"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Cost of each platform",
+    "topics": [
+     "time, not money"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "One well beats four badly",
+    "topics": [
+     "consistency is the whole game"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Choose, and write why",
+    "topics": [
+     "commit for 90 days"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 29,
+  "title": "What to post when you have nothing to say",
+  "checkpoint": "Build a list of 20 post ideas from your own practice",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Content that works for studios",
+    "topics": [
+     "one tip, one student result, one behind the scenes"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Answer real questions",
+    "topics": [
+     "from the conversations in week 7"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Reuse, do not reinvent",
+    "topics": [
+     "one idea becomes a post, a story, an email"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write 20 ideas",
+    "topics": [
+     "keep the list; refill it monthly"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 30,
+  "title": "A schedule you can actually keep",
+  "checkpoint": "Write a posting schedule you could sustain while working and teaching",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Frequency honesty",
+    "topics": [
+     "twice a week forever beats daily for a month"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Batch it",
+    "topics": [
+     "make a week's content in one sitting"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Decide the minimum",
+    "topics": [
+     "what you will do even in a bad week"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write the schedule",
+    "topics": [
+     "days, times, who does it"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 31,
+  "title": "Photos and video without equipment",
+  "checkpoint": "Produce five usable photos and one short video with a phone",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Light first",
+    "topics": [
+     "a window beats any gear"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Show people, not empty rooms",
+    "topics": [
+     "with permission"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Sound matters more than picture",
+    "topics": [
+     "for video, record somewhere quiet"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Make five and one",
+    "topics": [
+     "use them next week"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 32,
+  "title": "Should you pay for ads yet",
+  "checkpoint": "Decide yes or no, with a number behind it",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "When ads make sense",
+    "topics": [
+     "after the offer converts organically"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "What a test costs",
+    "topics": [
+     "set a ceiling you can lose"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "What to measure",
+    "topics": [
+     "bookings, not likes"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Decide and write it",
+    "topics": [
+     "and set the date to revisit"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 33,
+  "title": "Measuring without fooling yourself",
+  "checkpoint": "Choose three numbers you will track monthly, and no more",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Vanity vs real",
+    "topics": [
+     "followers vs first-time bookings"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Three is enough",
+    "topics": [
+     "new students, returning students, revenue"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Where to record",
+    "topics": [
+     "a notebook or a sheet — keep it simple"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Set the three",
+    "topics": [
+     "and record this month's starting values"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 34,
+  "title": "Reading money: the three statements, simply",
+  "checkpoint": "Explain profit and cash in your own words, and why they differ",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Profit and loss",
+    "topics": [
+     "did it earn more than it spent"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Cash flow",
+    "topics": [
+     "is there money in the account today"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Balance sheet",
+    "topics": [
+     "what you own and owe"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "The killer",
+    "topics": [
+     "profitable businesses die of no cash"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 35,
+  "title": "What a studio really costs",
+  "checkpoint": "Build a complete monthly cost list for an imagined studio",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Before you open",
+    "topics": [
+     "deposit, fit-out, props, licences, insurance"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Every month",
+    "topics": [
+     "rent, utilities, software, cover teachers, cleaning"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Hidden ones",
+    "topics": [
+     "payment fees, repairs, your own time"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Total it",
+    "topics": [
+     "this number decides everything else"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 36,
+  "title": "Break-even, properly",
+  "checkpoint": "Calculate how many students a month you need, and check it is realistic",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "The formula",
+    "topics": [
+     "fixed costs divided by contribution per student"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Per class and per month",
+    "topics": [
+     "and how many classes a week that means"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Capacity check",
+    "topics": [
+     "can the room even hold that"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write the number",
+    "topics": [
+     "and the date you would reach it"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 37,
+  "title": "Keeping records from day one",
+  "checkpoint": "Set up the simplest record system you will actually maintain",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Why from day one",
+    "topics": [
+     "reconstructing a year later is misery"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Minimum viable system",
+    "topics": [
+     "separate account, every receipt, one sheet"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Weekly habit",
+    "topics": [
+     "15 minutes, same day each week"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Set it up",
+    "topics": [
+     "and do the first week now"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 38,
+  "title": "Tax, registration and getting advice",
+  "checkpoint": "Write down what you must find out locally, and who to ask",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "What varies by country",
+    "topics": [
+     "registration, tax, invoicing, employing people"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Nepal specifics",
+    "topics": [
+     "find the actual local requirement, do not assume"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "When to pay an accountant",
+    "topics": [
+     "earlier than feels comfortable"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write the questions",
+    "topics": [
+     "take them to a real adviser"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 39,
+  "title": "Selling when you hate selling",
+  "checkpoint": "Rewrite 'selling' as something you would be willing to do",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Selling is helping someone decide",
+    "topics": [
+     "if it is right for them"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Permission to say no",
+    "topics": [
+     "removes the pressure for both of you"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Listen first",
+    "topics": [
+     "the conversation from week 7 is the same skill"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write your version",
+    "topics": [
+     "what you will and will not do"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 40,
+  "title": "The first class decides everything",
+  "checkpoint": "Design the first-timer experience minute by minute",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Before",
+    "topics": [
+     "what you send, what they fear"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Arrival",
+    "topics": [
+     "greeting by name, where to put things"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "During",
+    "topics": [
+     "options not corrections, never single them out"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "After",
+    "topics": [
+     "one sentence, one invitation back"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 41,
+  "title": "Why students stop coming",
+  "checkpoint": "List the real reasons and what you could do about each",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Usual reasons",
+    "topics": [
+     "felt lost, felt judged, schedule, forgot"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Almost never the yoga",
+    "topics": [
+     "it is the experience around it"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Noticing early",
+    "topics": [
+     "a simple attendance note"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "One intervention",
+    "topics": [
+     "pick the cheapest fix and plan it"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 42,
+  "title": "Bringing people back",
+  "checkpoint": "Write the message you would send to someone who stopped coming",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Timing",
+    "topics": [
+     "two or three weeks, not six months"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Tone",
+    "topics": [
+     "care, not guilt"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Make returning easy",
+    "topics": [
+     "a named class, a specific date"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write it",
+    "topics": [
+     "short enough to actually send"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 43,
+  "title": "Community, which is the real moat",
+  "checkpoint": "Plan one thing that makes students feel they belong",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Why community beats price",
+    "topics": [
+     "people leave a class, they rarely leave a group"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Small things",
+    "topics": [
+     "names, regular time, the same faces"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "One event",
+    "topics": [
+     "cheap, repeatable, not a retreat"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Plan it",
+    "topics": [
+     "what, when, who you would ask first"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 44,
+  "title": "Space: the decision that traps people",
+  "checkpoint": "Compare three ways to get a room, with real numbers",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Renting by the hour",
+    "topics": [
+     "lowest risk, least control"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Sharing a space",
+    "topics": [
+     "middle ground"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Your own lease",
+    "topics": [
+     "highest cost, and the hardest to undo"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Compare three",
+    "topics": [
+     "cost per month and what happens if it fails"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 45,
+  "title": "Schedule design",
+  "checkpoint": "Build a weekly timetable and justify every slot",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "When your person is free",
+    "topics": [
+     "not when you prefer to teach"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Too many classes too early",
+    "topics": [
+     "empty rooms discourage everyone"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Start narrow",
+    "topics": [
+     "three good times beats twelve empty ones"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Build the week",
+    "topics": [
+     "with the number from week 36 in mind"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 46,
+  "title": "Safety, insurance and saying no",
+  "checkpoint": "List what you must have in place before teaching anyone",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Insurance",
+    "topics": [
+     "what kind, what it covers"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Screening",
+    "topics": [
+     "injuries, pregnancy, conditions"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Your limits",
+    "topics": [
+     "what you will refer out, and to whom"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write the policy",
+    "topics": [
+     "one page, and follow it"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 47,
+  "title": "Other people: teachers and helpers",
+  "checkpoint": "Describe the first person you would bring in and what they would do",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "When you need someone",
+    "topics": [
+     "cover, admin, cleaning"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Hiring a teacher",
+    "topics": [
+     "style fit matters more than qualification level"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Paying people",
+    "topics": [
+     "employee vs contractor — check locally"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write the role",
+    "topics": [
+     "tasks, hours, pay, how you would judge it"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 48,
+  "title": "Systems so it runs without you",
+  "checkpoint": "Write down three things you do that should be written down",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Why write things down",
+    "topics": [
+     "so someone else can do them, including future you"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "What to document first",
+    "topics": [
+     "booking, opening, the first-class welcome"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Tools",
+    "topics": [
+     "simple booking, simple payment, nothing fancy"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Write the three",
+    "topics": [
+     "one page each"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 49,
+  "title": "The business plan nobody reads, and the one you need",
+  "checkpoint": "Draft a one-page plan using the SBA lean format",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Traditional vs lean",
+    "topics": [
+     "who each is for"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "The lean one-pager",
+    "topics": [
+     "problem, solution, customer, channels, costs, revenue"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Use what you already wrote",
+    "topics": [
+     "weeks 9, 14, 20, 27, 36"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Draft it",
+    "topics": [
+     "one page, no padding"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 50,
+  "title": "Numbers for year one",
+  "checkpoint": "Build a simple 12-month forecast and state your assumptions",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Forecast from students",
+    "topics": [
+     "students times price, not wishful totals"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Three cases",
+    "topics": [
+     "bad, likely, good"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "State assumptions",
+    "topics": [
+     "an unstated assumption is a lie to yourself"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Build the sheet",
+    "topics": [
+     "twelve columns, a handful of rows"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 51,
+  "title": "Showing it to someone who will disagree",
+  "checkpoint": "Present your plan to one person and write down every objection",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Choose the right reader",
+    "topics": [
+     "someone who runs anything, not a friend"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "Ask for holes",
+    "topics": [
+     "not for encouragement"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "Write objections verbatim",
+    "topics": [
+     "do not defend during the conversation"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Answer them afterwards",
+    "topics": [
+     "in writing"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 52,
+  "title": "Deciding what happens next",
+  "checkpoint": "Write what you will do in the next 90 days, with dates",
+  "minutes": 40,
+  "days": [
+   {
+    "day": 1,
+    "focus": "Review the year",
+    "topics": [
+     "what you believed in week 1 that you no longer believe"
+    ]
+   },
+   {
+    "day": 2,
+    "focus": "The smallest real step",
+    "topics": [
+     "one class, one room, one student"
+    ]
+   },
+   {
+    "day": 3,
+    "focus": "90-day plan",
+    "topics": [
+     "three things, with dates"
+    ]
+   },
+   {
+    "day": 4,
+    "focus": "Decide the repeat",
+    "topics": [
+     "which weeks to study again, and when"
+    ]
+   }
+  ]
+ }
+];
+const BUSINESS_LIBRARY = {
+ "books": [
+  {
+   "title": "Write your business plan",
+   "author": "U.S. Small Business Administration",
+   "why": "The clearest free walkthrough of both a traditional and a lean one-page plan, with templates. You use this in week 49.",
+   "url": "https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+   "status": "free",
+   "note": "US government site. The structure is universal; the legal and tax parts are US-specific, so check Nepal separately in week 38."
+  },
+  {
+   "title": "Principles of Marketing",
+   "author": "OpenStax",
+   "why": "A full university marketing textbook. Covers customers, segmentation, positioning, pricing and promotion in order.",
+   "url": "https://openstax.org/details/books/principles-marketing",
+   "status": "unverified",
+   "note": "The page loads and its title says free, but I could not read the licence or confirm the PDF download. Check the licence line on the page before relying on it offline."
+  },
+  {
+   "title": "Entrepreneurship",
+   "author": "OpenStax",
+   "why": "Starting and running a small business, written for people with no background.",
+   "url": "https://openstax.org/details/books/entrepreneurship",
+   "status": "unverified",
+   "note": "Same caveat as above: title says free, licence and PDF unconfirmed."
+  },
+  {
+   "title": "Introduction to Business",
+   "author": "OpenStax",
+   "why": "The widest base: how a business is structured, financed and run.",
+   "url": "https://openstax.org/details/books/introduction-business",
+   "status": "unverified",
+   "note": "Same caveat: title says free, licence and PDF unconfirmed."
+  },
+  {
+   "title": "Principles of Management",
+   "author": "OpenStax",
+   "why": "For weeks 44 to 48, when other people start working with you.",
+   "url": "https://openstax.org/details/books/principles-management",
+   "status": "unverified",
+   "note": "Same caveat: title says free, licence and PDF unconfirmed."
+  }
+ ],
+ "videos": [
+  {
+   "title": "New Enterprises (15.390)",
+   "channel": "MIT OpenCourseWare",
+   "why": "A full graduate course on starting a business: lecture notes, readings, assignments and video, all downloadable.",
+   "url": "https://ocw.mit.edu/courses/15-390-new-enterprises-spring-2013/",
+   "status": "free",
+   "note": "Verified: loads, free, no account needed, and the footer points to CC BY-NC-SA 4.0. The whole course can be downloaded."
+  },
+  {
+   "title": "Startup School",
+   "channel": "Y Combinator",
+   "why": "Free course on starting a company, taught by people who have done it. Skip the fundraising parts; the customer and product parts apply directly.",
+   "url": "https://www.startupschool.org/",
+   "status": "account",
+   "note": "Verified free, but the site prompts you to sign up."
+  },
+  {
+   "title": "Digital Marketing Certification",
+   "channel": "HubSpot Academy",
+   "why": "About 3.5 hours of video across 10 lessons, ending in a free certificate. Good for weeks 21 to 33.",
+   "url": "https://academy.hubspot.com/courses/digital-marketing",
+   "status": "account",
+   "note": "Verified free, but you must create a free HubSpot account to start."
+  }
+ ]
+};
+
+let businessPage = {mode:"overview", week:1, day:1};
+
+function businessWeek(n){ return BUSINESS_ROADMAP.find(function(w){return w.week===Number(n);}) || BUSINESS_ROADMAP[0]; }
+function businessDayKey(week, day){ return "business:" + week + "." + day; }
+
+const BUSINESS_STATUS = {
+  free:       {label:"Free \u00b7 no account", cls:"ls-tip"},
+  account:    {label:"Free \u00b7 needs a free account", cls:"ls-tip"},
+  unverified: {label:"Says free \u00b7 licence not confirmed", cls:"ls-warn"}
+};
+
+function businessResourceHtml(item, canRemove, idx, kind){
+  const st = BUSINESS_STATUS[item.status] || {label:"Added by you", cls:"ls-tip"};
+  return '<article class="card biz-resource">'
+    + '<h3>' + escapeHtml(item.title) + '</h3>'
+    + '<p class="yoga-muted">' + escapeHtml(item.author || item.channel || "") + '</p>'
+    + (item.why ? '<p>' + escapeHtml(item.why) + '</p>' : '')
+    + '<div class="ls-box ' + st.cls + '"><b>' + escapeHtml(st.label) + '</b>'
+    + escapeHtml(item.note || "You added this one, so the status is whatever you found.") + '</div>'
+    + (item.url ? '<p><a href="' + escapeAttr(item.url) + '" target="_blank" rel="noopener noreferrer">Open \u2192</a> '
+       + '<span class="yoga-muted">needs internet</span></p>' : '')
+    + (canRemove ? '<button type="button" class="btn secondary btn-sm" data-biz-remove="' + kind + ':' + idx + '">Remove</button>' : '')
+    + '</article>';
+}
+
+function businessLibraryHtml(){
+  const mine = DB.businessLibrary || {books:[], videos:[]};
+  let out = '<button type="button" class="back-link" data-biz-all>\u2190 All weeks</button>'
+    + '<div class="week-header"><div class="wh-eyebrow">Library</div><h1>Books, PDFs and videos</h1>'
+    + '<p class="wh-goal">The starters below are the only ones whose links I actually opened and checked on 22 December 2026. '
+    + 'Anything you find yourself, add it here so it is in one place.</p></div>';
+
+  out += '<div class="ls-box ls-warn"><b>About the PDFs</b>'
+    + 'I cannot download books for you, and I will not link to copies that are not legally free. '
+    + 'What you can do: download a free PDF yourself, put the file in the <b>books/business/</b> folder of your repository, '
+    + 'and add it below with the address <b>books/business/your-file.pdf</b>. Saved that way it works offline too.</div>';
+
+  out += '<h2 class="section-label">Starter books</h2>'
+    + BUSINESS_LIBRARY.books.map(function(b){return businessResourceHtml(b, false);}).join('');
+
+  out += '<h2 class="section-label">Starter courses and video</h2>'
+    + BUSINESS_LIBRARY.videos.map(function(v){return businessResourceHtml(v, false);}).join('');
+
+  out += '<h2 class="section-label">Books and PDFs you added</h2>'
+    + (mine.books.length
+       ? mine.books.map(function(b,i){return businessResourceHtml(b, true, i, "books");}).join('')
+       : '<p class="yoga-muted">Nothing yet.</p>')
+    + '<button type="button" class="btn" data-biz-add="books">+ Add a book or PDF</button>';
+
+  out += '<h2 class="section-label">Videos you added</h2>'
+    + (mine.videos.length
+       ? mine.videos.map(function(v,i){return businessResourceHtml(v, true, i, "videos");}).join('')
+       : '<p class="yoga-muted">Nothing yet.</p>')
+    + '<button type="button" class="btn" data-biz-add="videos">+ Add a video link</button>';
+
+  return out;
+}
+
+function businessAddForm(kind){
+  const isBook = kind === "books";
+  openModal(
+    '<h2>' + (isBook ? 'Add a book or PDF' : 'Add a video') + '</h2>'
+    + '<div class="form-row"><label>Title</label><input type="text" id="bizTitle" placeholder="' + (isBook ? 'Principles of Marketing' : 'How to talk to customers') + '"></div>'
+    + '<div class="form-row"><label>' + (isBook ? 'Author' : 'Channel') + '</label><input type="text" id="bizWho"></div>'
+    + '<div class="form-row"><label>Link, or a file in your repository</label>'
+    + '<input type="text" id="bizUrl" placeholder="' + (isBook ? 'https://... or books/business/name.pdf' : 'https://www.youtube.com/watch?v=...') + '"></div>'
+    + '<div class="form-row"><label>Why it is worth your time</label><textarea id="bizWhy" rows="2"></textarea></div>'
+    + '<div class="modal-actions"><button type="button" class="btn secondary" id="bizCancel">Cancel</button>'
+    + '<button type="button" class="btn" id="bizSave">Add</button></div>', true);
+
+  document.getElementById("bizCancel").onclick = closeModal;
+  document.getElementById("bizSave").onclick = function(){
+    const title = document.getElementById("bizTitle").value.trim();
+    if(!title){ toast("Give it a title first"); return; }
+    const item = { title: title,
+                   url: document.getElementById("bizUrl").value.trim(),
+                   why: document.getElementById("bizWhy").value.trim(),
+                   status: "mine" };
+    if(isBook) item.author = document.getElementById("bizWho").value.trim();
+    else item.channel = document.getElementById("bizWho").value.trim();
+    DB.businessLibrary[kind].push(item);
+    save(); closeModal(); renderBusiness();
+    toast(isBook ? "Book added" : "Video added");
+  };
+}
+
+function businessDayHtml(week, day){
+  const key = businessDayKey(week.week, day.day);
+  return '<button type="button" class="back-link" data-biz-week="' + week.week + '">\u2190 Week ' + week.week + '</button>'
+    + '<div class="week-header"><div class="wh-eyebrow">Week ' + week.week + ' \u00b7 Day ' + day.day + ' of 4 \u00b7 about ' + week.minutes + ' min</div>'
+    + '<h1>' + escapeHtml(day.focus) + '</h1><p class="wh-goal">' + escapeHtml(week.title) + '</p></div>'
+    + '<section class="cyber-day-topics"><h3>What to work through</h3><ul class="ex-list">'
+    + day.topics.map(function(t){return '<li>' + escapeHtml(t) + '</li>';}).join('')
+    + '</ul></section>'
+    + '<div class="ls-box ls-key"><b>This week you should end up able to</b>' + escapeHtml(week.checkpoint) + '</div>'
+    + renderSections([{t:"h", v:"My notes for this day", noteKey:key + "|day-notes"},
+                      {t:"p", v:"Write what you decided, not what you read. A decision you can act on is the point of every day here."}], key)
+    + '<div class="cyber-day-navigation">'
+    + '<button type="button" class="btn secondary" data-biz-step="-1"' + ((week.week===1 && day.day===1) ? ' disabled' : '') + '>\u2190 Previous day</button>'
+    + '<button type="button" class="btn' + (lessonDone(key) ? ' secondary' : '') + '" data-biz-done="' + escapeAttr(key) + '">'
+    + (lessonDone(key) ? '\u2713 Done \u00b7 Undo' : 'Mark day complete') + '</button>'
+    + '<button type="button" class="btn secondary" data-biz-step="1"' + ((week.week===52 && day.day===4) ? ' disabled' : '') + '>Next day \u2192</button>'
+    + '</div>';
+}
+
+function renderBusiness(){
+  const body = document.getElementById("businessBody");
+  if(!body) return;
+  const week = businessWeek(businessPage.week);
+  businessPage.week = week.week;
+  let html = "";
+
+  if(businessPage.mode === "library"){
+    html = businessLibraryHtml();
+  }else if(businessPage.mode === "week"){
+    const doneDays = week.days.filter(function(d){return lessonDone(businessDayKey(week.week, d.day));}).length;
+    html = '<button type="button" class="back-link" data-biz-all>\u2190 All weeks</button>'
+      + '<div class="week-header"><div class="wh-eyebrow">Week ' + week.week + ' of 52 \u00b7 4 days \u00b7 about ' + week.minutes + ' min a day</div>'
+      + '<h1>' + escapeHtml(week.title) + '</h1>'
+      + '<p class="wh-goal">' + escapeHtml(week.checkpoint) + '</p>'
+      + progressBar(doneDays, week.days.length) + '</div>'
+      + '<div class="day-list">'
+      + week.days.map(function(d){
+          const k = businessDayKey(week.week, d.day);
+          return '<div class="day-row"><button type="button" class="day-open" data-biz-day="' + d.day + '">'
+            + '<div class="dr-title">' + escapeHtml(d.focus) + (lessonDone(k) ? ' \u00b7 \u2713' : '') + '</div>'
+            + '<div class="dr-meta">Day ' + d.day + ' \u00b7 ' + escapeHtml(d.topics.slice(0,2).join(", ")) + '</div>'
+            + '</button></div>';
+        }).join('')
+      + '</div>';
+  }else{
+    const totalDays = BUSINESS_ROADMAP.length * 4;
+    let done = 0;
+    BUSINESS_ROADMAP.forEach(function(wk){ wk.days.forEach(function(d){ if(lessonDone(businessDayKey(wk.week, d.day))) done++; }); });
+    const next = BUSINESS_ROADMAP.find(function(wk){ return wk.days.some(function(d){ return !lessonDone(businessDayKey(wk.week, d.day)); }); }) || BUSINESS_ROADMAP[0];
+    html = '<div class="cyber-heading"><h1>Marketing &amp; Business</h1>'
+      + '<p class="cyber-subtitle">Side track \u00b7 52 weeks \u00b7 4 days a week \u00b7 about 40 minutes a day</p></div>'
+      + '<section class="webdev-start"><div><span class="webdev-kicker">FOR THE STUDIO</span>'
+      + '<h2>Learn the business side while you learn the yoga.</h2>'
+      + '<p>Every week ends in something written down rather than something read. By week 52 you have a plan for your own studio '
+      + 'that someone else has already argued with.</p>'
+      + '<p class="webdev-rhythm">Lighter than Python on purpose: four days a week, three rest days. This is the second goal, not the first.</p>'
+      + '</div></section>'
+      + '<div class="card"><h3>Your progress</h3><p>' + done + ' / ' + totalDays + ' days complete</p>'
+      + progressBar(done, totalDays)
+      + '<button type="button" class="btn" data-biz-week="' + next.week + '">'
+      + (done === 0 ? 'Start week 1' : 'Continue: week ' + next.week) + '</button> '
+      + '<button type="button" class="btn secondary" data-biz-library>Books, PDFs and videos</button></div>'
+      + '<div class="section-label">Choose a week</div>'
+      + roadmapYearsHtml(BUSINESS_PATH, BUSINESS_ROADMAP, businessPage.week, 'biz', function(){ return true; });
+  }
+
+  body.innerHTML = html
+    + '<footer class="webdev-references"><p>Lessons work offline. The library links need internet.</p><div>References: '
+    + BUSINESS_PATH.references.map(function(r){
+        return '<a href="' + escapeAttr(r.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(r.title) + '</a>';
+      }).join(' \u00b7 ') + '</div></footer>';
+
+  wireRevealButtons(body);
+  if(typeof wireHeadNotes === "function") wireHeadNotes(body);
+
+  function update(){ renderBusiness(); window.scrollTo(0,0); }
+  body.querySelectorAll('[data-biz-all]').forEach(function(b){ b.onclick=function(){ businessPage.mode="overview"; update(); }; });
+  body.querySelectorAll('[data-biz-library]').forEach(function(b){ b.onclick=function(){ businessPage.mode="library"; update(); }; });
+  body.querySelectorAll('[data-biz-week]').forEach(function(b){ b.onclick=function(){ businessPage={mode:"week", week:Number(b.dataset.bizWeek), day:1}; update(); }; });
+  body.querySelectorAll('[data-biz-day]').forEach(function(b){ b.onclick=function(){ businessPage.mode="day"; businessPage.day=Number(b.dataset.bizDay); update(); }; });
+  body.querySelectorAll('[data-biz-done]').forEach(function(b){ b.onclick=function(){ toggleLessonDone(b.dataset.bizDone); renderBusiness(); }; });
+  body.querySelectorAll('[data-biz-add]').forEach(function(b){ b.onclick=function(){ businessAddForm(b.dataset.bizAdd); }; });
+  body.querySelectorAll('[data-biz-remove]').forEach(function(b){ b.onclick=function(){
+      const bits=b.dataset.bizRemove.split(":");
+      confirmDialog("Remove this from your library?", function(){
+        DB.businessLibrary[bits[0]].splice(Number(bits[1]), 1);
+        save(); renderBusiness();
+      });
+    }; });
+  body.querySelectorAll('[data-biz-step]').forEach(function(b){ b.onclick=function(){
+      const dir=Number(b.dataset.bizStep);
+      let pos=(businessPage.week-1)*4 + (businessPage.day-1) + dir;
+      if(pos < 0) pos = 0;
+      if(pos > BUSINESS_ROADMAP.length*4 - 1) pos = BUSINESS_ROADMAP.length*4 - 1;
+      businessPage={mode:"day", week:Math.floor(pos/4)+1, day:(pos%4)+1};
+      update();
+    }; });
+
+  if(businessPage.mode === "day"){
+    const day = week.days.find(function(d){ return d.day===businessPage.day; }) || week.days[0];
+    businessPage.day = day.day;
+    body.innerHTML = businessDayHtml(week, day);
+    wireRevealButtons(body);
+    if(typeof wireHeadNotes === "function") wireHeadNotes(body);
+    body.querySelectorAll('[data-biz-week]').forEach(function(b){ b.onclick=function(){ businessPage={mode:"week", week:Number(b.dataset.bizWeek), day:1}; update(); }; });
+    body.querySelectorAll('[data-biz-done]').forEach(function(b){ b.onclick=function(){ toggleLessonDone(b.dataset.bizDone); renderBusiness(); }; });
+    body.querySelectorAll('[data-biz-step]').forEach(function(b){ b.onclick=function(){
+        const dir=Number(b.dataset.bizStep);
+        let pos=(businessPage.week-1)*4 + (businessPage.day-1) + dir;
+        if(pos < 0) pos = 0;
+        if(pos > BUSINESS_ROADMAP.length*4 - 1) pos = BUSINESS_ROADMAP.length*4 - 1;
+        businessPage={mode:"day", week:Math.floor(pos/4)+1, day:(pos%4)+1};
+        update();
+      }; });
+  }
+}
+
+
 function renderWebDevelopment(){
   const body=document.getElementById('webDevelopmentBody');
   const week=WEBDEV_ROADMAP.find(item=>item.week===webDevPage.week)||WEBDEV_ROADMAP[0];
