@@ -1363,6 +1363,16 @@ h1, h2, h3{ text-wrap:balance; letter-spacing:-0.01em; }
 .yoga-guide summary span{display:block;font-weight:400}
 .yoga-guide li,.yoga-practice li{padding:5px 0}
 .yoga-practice{margin:18px 0}.yoga-stages{padding-left:24px}.yoga-stages li{padding:8px 0}
+.yoga-timer{border-top:3px solid var(--accent)}
+.yt-stage{font-weight:700;margin-top:6px;overflow-wrap:anywhere}
+.yt-clock{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:52px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--accent);margin:2px 0 6px}
+.yt-steps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.yt-step{font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:20px;border:1px solid var(--border);color:var(--text-dim)}
+.yt-step.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.yt-step.done{color:var(--good);border-color:var(--good)}
+.yt-done{color:var(--good);font-weight:700}
+.yoga-streak{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:700;margin:8px 0}
+@media(max-width:600px){.yt-clock{font-size:42px}}
 .yoga-wrap a{overflow-wrap:anywhere}.yoga-wrap .ls-key{padding:12px;border-radius:8px}
 @media(max-width:600px){.yoga-grid{grid-template-columns:1fr}.yoga-guide{padding:12px}.yoga-wrap ol{padding-left:22px}.yoga-actions .btn{white-space:normal}}
 
@@ -6621,6 +6631,7 @@ function applyDefaults(d){
   d.sokoban = sokoDefaults(d.sokoban);
   d.sudoku = sudokuDefaults(d.sudoku);
   d.chess = chessDefaults(d.chess); // Additive: saved match and independent puzzle completions.
+  d.yogaLog = d.yogaLog || [];   // {id, at, day, week, minutes} - one entry per finished practice
   d.typingHistory = d.typingHistory || [];   // {id, at, wpm, acc, duration, cat, missed, ...}
   d.japanese = d.japanese || {done:{}, quizScores:{}, notes:{}, checks:{}};
   d.japanese.done = d.japanese.done || {};
@@ -6642,7 +6653,7 @@ function applyDefaults(d){
 
 /* Every key that holds progress, listed once. Used by the merge below so a
    new key can never be forgotten by one restore path but not another. */
-const ARRAY_KEYS = ["notes","decks","cards","todos","quizzes","wisdom","likedSongs","typingHistory"];
+const ARRAY_KEYS = ["notes","decks","cards","todos","quizzes","wisdom","likedSongs","typingHistory","yogaLog"];
 const MAP_KEYS   = ["journal","lessonsDone","lessonQuizScores","headNotes"];
 
 /* Union merge: nothing already on this device is ever removed. Items are
@@ -6850,6 +6861,7 @@ function switchView(name){
   if(name!=="chess") chessLeave();
   if(name==="chess") renderChess();
   if(name!=="typing") typingLeave();
+  if(name!=="lessons") yogaStopTimer();
   if(name==="course") renderCourse();
   if(name==="webdev") renderWebDevelopment();
   if(name==="lessons") renderLessons();
@@ -167527,6 +167539,31 @@ const YOGA_PROGRAM = {
    "aware": "First on letting the whole body go, then on the breath.",
    "caution": null,
    "note": "APMB: a minute or two between practices is enough, but the longer the better at the end. When the body is completely relaxed, awareness of the mind increases - this is the beginning of pratyahara, the turning inward of the senses."
+  },
+  {
+   "id": "surya-namaskara",
+   "name": "Surya Namaskara",
+   "meaning": "surya = the sun, namaskara = salutation. Twelve positions joined into one flowing sequence, one breath to each position.",
+   "group": "Surya Namaskara",
+   "steps": [
+    "1. Pranamasana - prayer pose. Stand upright with the feet together and the palms joined at the chest. Breathe normally and let the body settle before you start.",
+    "2. Hasta Utthanasana - raised arms. Inhale. Stretch both arms above the head, palms apart, and take the head, arms and upper trunk slightly back.",
+    "3. Padahastasana - hand to foot. Exhale. Fold forward from the hips with a long spine until the hands come beside the feet. Bend the knees as much as you need; never force the back down.",
+    "4. Ashwa Sanchalanasana - equestrian. Inhale. Take the right leg back, lower the right knee to the floor, keep the left foot between the hands, and look up.",
+    "5. Parvatasana - mountain. Exhale. Take the left leg back beside the right, lift the hips, and bring the heels toward the floor so the body makes a triangle.",
+    "6. Ashtanga Namaskara - eight-point salute. Hold the breath out. Lower the knees, then the chest, then the chin, keeping the hips raised. Eight points touch the floor: two feet, two knees, two hands, the chest and the chin.",
+    "7. Bhujangasana - cobra. Inhale. Slide forward, lower the hips, and lift the chest with the elbows still slightly bent. Lift only as far as the lower back stays comfortable.",
+    "8. Parvatasana. Exhale. Press back up into the same triangle as position 5.",
+    "9. Ashwa Sanchalanasana. Inhale. Bring the right foot forward between the hands - the same leg you took back in position 4 - lower the left knee and look up.",
+    "10. Padahastasana. Exhale. Bring the left foot forward beside the right and fold forward, hands beside the feet.",
+    "11. Hasta Utthanasana. Inhale. Come up with a straight back, stretch the arms above the head and lean slightly back.",
+    "12. Pranamasana. Exhale. Return to standing with the palms at the chest.",
+    "That is one half-round. Repeat all twelve leading with the LEFT leg in positions 4 and 9, and the two halves together make one full round."
+   ],
+   "breath": "One breath to one position: inhale wherever the body opens or lifts, exhale wherever it folds. Position 6 alone is done with the breath held out. If breath and movement ever come apart, slow the movement until they join again - never speed the breath up to catch the body.",
+   "aware": "On the breath leading each movement, and on the part of the body that is working. Not on how many rounds you have done.",
+   "caution": "Leave this practice out if you have high blood pressure, a heart condition, back pain, a hernia, or are pregnant. Stop at once for sharp pain, dizziness or breathlessness. Learn the positions from a qualified teacher if you can - text cannot see your alignment.",
+   "note": "Practise on an empty stomach. Afterwards rest in Shavasana until the breath is completely normal before you sit for pranayama. Add rounds slowly: two or three slow rounds with full breathing are worth more than ten hurried ones."
   }
  ],
  "weeks": [
@@ -168002,7 +168039,9 @@ const YOGA_PROGRAM = {
     "minutes": "15",
     "steps": [
      "Goodwill, then the same anchor you chose last week.",
-     "15 minutes, unchanged."
+     "15 minutes, unchanged. Do not cut it short on a dull day or stretch it on a good one - this week is about sameness.",
+     "When the mind wanders, name in one word where it went, and come back. That is the whole technique this week.",
+     "Afterwards, one written line: easier, harder, or the same as yesterday?"
     ],
     "why": "Vivekananda: 'those who take up just a bit of it and a little of everything else make no progress.' Repetition is not a pause in the programme. It is the programme.",
     "source": "MIM, 'How to Reach the Goal'"
@@ -168020,7 +168059,9 @@ const YOGA_PROGRAM = {
      "what": "Lighter day, then a written note: what is still uncomfortable?"
     }
    ],
-   "terms": []
+   "terms": [
+    "Beginners group - APMB's name for the whole set you have been learning: Pawanmuktasana Parts 1 to 3 with the simple standing, kneeling and sitting practices. What lets you leave it is comfort, not the calendar."
+   ]
   },
   {
    "n": 9,
@@ -168039,10 +168080,11 @@ const YOGA_PROGRAM = {
      "manibandha-chakra",
      "kehuni-naman",
      "skandha-chakra",
-     "greeva"
+     "greeva",
+     "surya-namaskara"
     ],
     "minutes": "30",
-    "note": "Twelve positions: 1 Pranamasana, 2 Hasta Utthanasana, 3 Padahastasana, 4 Ashwa Sanchalanasana, 5 Parvatasana, 6 Ashtanga Namaskara, 7 Bhujangasana, 8 Parvatasana, 9 Ashwa Sanchalanasana, 10 Padahastasana, 11 Hasta Utthanasana, 12 Pranamasana. Read the full description in APMB before the first attempt. Begin with two or three rounds, not more."
+    "note": "The twelve positions are written out step by step in the Surya Namaskara guide below, with the breath for each one. Read it through before your first attempt, and have a teacher watch you if you can - no text can see your alignment. Begin with two or three rounds, not more."
    },
    "breath": {
     "title": "Nadi Shodhana, then rest",
@@ -168057,7 +168099,10 @@ const YOGA_PROGRAM = {
     "title": "Fifteen minutes",
     "minutes": "15",
     "steps": [
-     "Goodwill, seat, one anchor, 15 minutes."
+     "Sit only once the breath has settled from Surya Namaskara, not straight after the last round.",
+     "Goodwill, seat, one anchor, 15 minutes.",
+     "The body will be warmer and the mind busier than usual after dynamic practice. Expect it; it does not mean the sitting is going badly.",
+     "If the legs ache from the new practice, raise the cushion or use a chair rather than shortening the sitting."
     ],
     "why": "Vivekananda on patience: the work is slow and the pull must go on knowingly and voluntarily. 'Inch by inch we will gain ground.'",
     "source": "MIM, 'The Gate to Bliss'"
@@ -168080,7 +168125,7 @@ const YOGA_PROGRAM = {
     }
    ],
    "terms": [
-    "Surya Namaskara - salutations to the sun. Twelve positions forming one round, each linked to one breath."
+    "Surya Namaskara - salutations to the sun. Twelve positions, one breath to each. Leading with the right leg gives you a half-round; repeating it with the left leg completes one full round."
    ]
   },
   {
@@ -168100,7 +168145,8 @@ const YOGA_PROGRAM = {
      "manibandha-chakra",
      "kehuni-naman",
      "skandha-chakra",
-     "greeva"
+     "greeva",
+     "surya-namaskara"
     ],
     "minutes": "30",
     "note": "Three to five rounds. Increase only when the current number leaves the breath completely easy."
@@ -168119,7 +168165,9 @@ const YOGA_PROGRAM = {
     "minutes": "15 + 10",
     "steps": [
      "Morning: as before, 15 minutes.",
-     "Evening: Bhramari for a few rounds, then sit for 10 minutes with the same anchor."
+     "Evening: a few rounds of Bhramari first, then sit for 10 minutes with the same anchor.",
+     "Keep both sittings at a fixed clock time. A practice with a time survives a busy week; one without a time does not.",
+     "The evening sitting is shorter on purpose. Do not grow it this week."
     ],
     "why": "Vivekananda: 'You must practise at least twice every day, and the best times are towards the morning and the evening. When night passes into day, and day into night, a state of relative calmness ensues.'",
     "source": "MIM, 'Time for Meditation'"
@@ -168141,7 +168189,9 @@ const YOGA_PROGRAM = {
      "what": "Lighter day, both sittings."
     }
    ],
-   "terms": []
+   "terms": [
+    "Bhramari - bhramari means bee. The practice is named after the humming you make on each exhale, and it is the humming, not the length, that settles the mind."
+   ]
   },
   {
    "n": 11,
@@ -168166,7 +168216,8 @@ const YOGA_PROGRAM = {
      "supta-pawanmuktasana",
      "chakki-chalanasana",
      "nauka-sanchalanasana",
-     "kashtha-takshanasana"
+     "kashtha-takshanasana",
+     "surya-namaskara"
     ],
     "minutes": "30-35",
     "note": "Joint work, then Surya Namaskara, then the Part 2 and Part 3 practices you have kept, then Shavasana. Drop anything that has never felt right - APMB wants a balanced programme tailored to you, not a complete one."
@@ -168184,7 +168235,10 @@ const YOGA_PROGRAM = {
     "title": "Steady",
     "minutes": "15 + 10",
     "steps": [
-     "No changes this week. Same seat, same anchor, same two times."
+     "No changes this week. Same seat, same anchor, same two times.",
+     "Morning 15 minutes, evening 10 minutes.",
+     "After each sitting write the one line the rule asks for: what was the mind like today?",
+     "Hold off on every idea for improving the method until the week is finished. Write the ideas down instead and judge them in week 12."
     ],
     "why": "Vivekananda on what actually produces results: 'To succeed, you must have tremendous perseverance, tremendous will.' Not intensity in one week - sameness across many.",
     "source": "MIM, 'How to Reach the Goal'"
@@ -168202,7 +168256,9 @@ const YOGA_PROGRAM = {
      "what": "Lighter day, both sittings, read back the week's notes."
     }
    ],
-   "terms": []
+   "terms": [
+    "Sadhana - steady practice kept up over a long stretch of time. This is the first week where the whole sadhana is in place and nothing new is added to it."
+   ]
   },
   {
    "n": 12,
@@ -168227,7 +168283,8 @@ const YOGA_PROGRAM = {
      "supta-pawanmuktasana",
      "chakki-chalanasana",
      "nauka-sanchalanasana",
-     "kashtha-takshanasana"
+     "kashtha-takshanasana",
+     "surya-namaskara"
     ],
     "minutes": "30-35",
     "note": "This week, run the session you have actually settled into and ask of each practice: is this comfortable, or am I still forcing it?"
@@ -168239,14 +168296,16 @@ const YOGA_PROGRAM = {
      "bhramari"
     ],
     "minutes": "8",
-    "note": "Unchanged."
+    "note": "No change of technique this week - use it as a test instead. Is Nadi Shodhana completely silent? Does Bhramari still settle the evening sitting? If either answer is no, that practice needs more weeks, not a harder version."
    },
    "meditation": {
     "title": "Fifteen, and an honest look",
     "minutes": "15 + 10",
     "steps": [
-     "Both sittings as usual.",
-     "At the end of the week answer three questions in writing: is the breath easy throughout the asana session? Can I sit 15 minutes without the body complaining? Is the mind quieter than in week 1?"
+     "Both sittings as usual, right through to the end of the week.",
+     "At the end of the week answer three questions in writing: is the breath easy throughout the asana session? Can I sit 15 minutes without the body complaining? Is the mind quieter than it was in week 1?",
+     "Answer from the lines you wrote during the weeks, not from memory. Memory flatters.",
+     "Three yeses: keep this same practice for another month before you even look at the intermediate group. Any no: go back and repeat the week that practice belongs to."
     ],
     "why": "APMB's rule for advancing is a condition, not a calendar: the intermediate group is for people who can perform the beginners group WITHOUT discomfort or strain. Twelve weeks is the typical time, not the qualification.",
     "source": "APMB p. 12 · MIM 'Patience'"
@@ -168273,6 +168332,169 @@ const YOGA_PROGRAM = {
 
 /* ================= YOGA & MEDITATION ================= */
 /* ---- Foundation programme helpers ---- */
+
+/* ================= Guided practice timer =================
+   Reading the week tells you what to do. This runs it: the three stages of
+   the week in order, a bell at each change, and a wall-clock countdown so a
+   phone that sleeps mid-practice still shows the right time on waking. */
+function yogaMins(txt){ const m = String(txt == null ? "" : txt).match(/\d+/); return m ? Math.max(1, Number(m[0])) : 5; }
+function yogaDayKey(dt){
+  const d = dt || new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function yogaStreak(){
+  const days = new Set(DB.yogaLog.map(function(e){ return e.day; }));
+  const d = new Date();
+  if(!days.has(yogaDayKey(d))) d.setDate(d.getDate()-1);   /* today not done yet: count up to yesterday */
+  let n = 0;
+  while(days.has(yogaDayKey(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function yogaLogPractice(weekN, minutes){
+  const day = yogaDayKey();
+  const first = !DB.yogaLog.some(function(e){ return e.day === day; });
+  DB.yogaLog.push({ id: uid(), at: nowISO(), day: day, week: weekN || null, minutes: minutes || 0 });
+  if(DB.yogaLog.length > 1000) DB.yogaLog = DB.yogaLog.slice(-1000);
+  save();
+  return first;
+}
+
+let yogaRun = null;   /* {stages, i, endAt, leftMs, paused, tick, week, total} */
+
+function yogaStopTimer(){
+  if(yogaRun && yogaRun.tick) clearInterval(yogaRun.tick);
+  yogaRun = null;
+}
+
+function yogaStagesFor(w){
+  return [
+    { short:"Asana",      name:"Asana \u2014 " + w.asana.title,           mins: yogaMins(w.asana.minutes) },
+    { short:"Breath",     name:"Breath \u2014 " + w.breath.title,         mins: yogaMins(w.breath.minutes) },
+    { short:"Meditation", name:"Meditation \u2014 " + w.meditation.title, mins: yogaMins(w.meditation.minutes) }
+  ];
+}
+
+function yogaTimerHtml(w){
+  const stages = yogaStagesFor(w);
+  const total = stages.reduce(function(n, x){ return n + x.mins; }, 0);
+  return '<section class="card yoga-timer" id="yogaTimer">'
+    + '<h3>Guided practice \u00b7 about ' + total + ' minutes</h3>'
+    + '<p class="yoga-muted">A bell rings at every change of stage, so you can put the phone down and keep your eyes closed.</p>'
+    + '<div class="yt-steps" id="ytSteps">'
+    + stages.map(function(x, i){ return '<span class="yt-step' + (i===0?' on':'') + '">' + escapeHtml(x.short) + ' \u00b7 ' + x.mins + 'm</span>'; }).join('')
+    + '</div>'
+    + '<div class="yt-clock" id="ytClock">' + String(stages[0].mins).padStart(2,'0') + ':00</div>'
+    + '<div class="yt-stage" id="ytStage">' + escapeHtml(stages[0].name) + '</div>'
+    + '<div class="yoga-actions">'
+    + '<button type="button" class="btn" id="ytStart">Start</button>'
+    + '<button type="button" class="btn secondary" id="ytSkip" disabled>Next stage \u2192</button>'
+    + '<button type="button" class="btn secondary" id="ytStop" disabled>Stop</button>'
+    + '</div></section>';
+}
+
+function yogaTimerPaint(){
+  const r = yogaRun;
+  const clock = document.getElementById("ytClock");
+  const stage = document.getElementById("ytStage");
+  if(!clock || !stage){ yogaStopTimer(); return; }        /* the page moved on */
+  if(!r) return;
+  const left = Math.max(0, Math.ceil(r.leftMs / 1000));
+  clock.textContent = String(Math.floor(left/60)).padStart(2,"0") + ":" + String(left%60).padStart(2,"0");
+  stage.textContent = r.stages[r.i].name + (r.paused ? "  \u00b7 paused" : "");
+  const chips = document.querySelectorAll("#ytSteps .yt-step");
+  chips.forEach(function(sp, i){ sp.classList.toggle("on", i === r.i); sp.classList.toggle("done", i < r.i); });
+}
+
+function yogaTimerFinish(){
+  const r = yogaRun;
+  const week = r ? r.week : null, total = r ? r.total : 0;
+  yogaStopTimer();
+  if(typeof playChime === "function") playChime([523, 659, 784], 0.22, 0.42);
+  const clock = document.getElementById("ytClock");
+  const stage = document.getElementById("ytStage");
+  if(clock) clock.textContent = "00:00";
+  if(stage){ stage.textContent = "Practice complete. Rest for a moment before you get up."; stage.classList.add("yt-done"); }
+  document.querySelectorAll("#ytSteps .yt-step").forEach(function(sp){ sp.classList.remove("on"); sp.classList.add("done"); });
+  const start = document.getElementById("ytStart");
+  const skip = document.getElementById("ytSkip");
+  const stop = document.getElementById("ytStop");
+  if(start){ start.textContent = "Practise again"; start.disabled = false; }
+  if(skip) skip.disabled = true;
+  if(stop) stop.disabled = true;
+  yogaLogPractice(week, total);
+  toast("Practice logged \u00b7 " + yogaStreak() + " day streak");
+  renderSideStats();
+}
+
+function yogaTimerAdvance(){
+  const r = yogaRun;
+  if(!r) return;
+  if(r.i >= r.stages.length - 1){ yogaTimerFinish(); return; }
+  r.i++;
+  r.leftMs = r.stages[r.i].mins * 60000;
+  r.endAt = Date.now() + r.leftMs;
+  if(typeof playChime === "function") playChime([784, 523], 0.2, 0.35);
+  yogaTimerPaint();
+}
+
+function yogaWireTimer(el, w){
+  const panel = el.querySelector("#yogaTimer");
+  if(!panel) return;
+  const start = panel.querySelector("#ytStart");
+  const skip = panel.querySelector("#ytSkip");
+  const stop = panel.querySelector("#ytStop");
+  const stages = yogaStagesFor(w);
+  const total = stages.reduce(function(n, x){ return n + x.mins; }, 0);
+
+  const begin = function(){
+    yogaStopTimer();
+    panel.querySelector("#ytStage").classList.remove("yt-done");
+    yogaRun = { stages: stages, i: 0, leftMs: stages[0].mins * 60000, endAt: Date.now() + stages[0].mins * 60000,
+                paused: false, tick: null, week: w.n, total: total };
+    if(typeof ensureAudio === "function") ensureAudio();   /* unlock sound on this real click */
+    yogaRun.tick = setInterval(function(){
+      const r = yogaRun;
+      if(!r) return;
+      if(!r.paused){
+        r.leftMs = r.endAt - Date.now();
+        if(r.leftMs <= 0){ yogaTimerAdvance(); return; }
+      }
+      yogaTimerPaint();
+    }, 250);
+    start.textContent = "Pause";
+    skip.disabled = false;
+    stop.disabled = false;
+    yogaTimerPaint();
+  };
+
+  start.onclick = function(){
+    const r = yogaRun;
+    if(!r){ begin(); return; }
+    if(r.paused){
+      r.paused = false;
+      r.endAt = Date.now() + r.leftMs;
+      start.textContent = "Pause";
+    }else{
+      r.paused = true;
+      r.leftMs = Math.max(0, r.endAt - Date.now());
+      start.textContent = "Resume";
+    }
+    yogaTimerPaint();
+  };
+  skip.onclick = function(){ if(yogaRun) yogaTimerAdvance(); };
+  stop.onclick = function(){
+    yogaStopTimer();
+    start.textContent = "Start";
+    skip.disabled = true;
+    stop.disabled = true;
+    panel.querySelector("#ytClock").textContent = String(stages[0].mins).padStart(2,"0") + ":00";
+    const stage = panel.querySelector("#ytStage");
+    stage.textContent = stages[0].name;
+    stage.classList.remove("yt-done");
+    panel.querySelectorAll(".yt-step").forEach(function(sp, i){ sp.classList.toggle("on", i === 0); sp.classList.remove("done"); });
+  };
+}
+
 function yogaPractice(id){return YOGA_PROGRAM.practices.find(function(p){return p.id===id;});}
 function yogaWeek(n){return YOGA_PROGRAM.weeks.find(function(w){return String(w.n)===String(n);});}
 function yogaWeekKey(n){return 'yoga:foundation:w'+n;}
@@ -168292,8 +168514,10 @@ function yogaPracticeHtml(p){
 function yogaProgramHtml(){
   const done = YOGA_PROGRAM.weeks.filter(function(w){return lessonDone(yogaWeekKey(w.n));}).length;
   const next = YOGA_PROGRAM.weeks.find(function(w){return !lessonDone(yogaWeekKey(w.n));}) || YOGA_PROGRAM.weeks[0];
+  const streak = yogaStreak(), practised = new Set(DB.yogaLog.map(function(e){return e.day;})).size;
   let out = '<div class="card"><h3>Foundation Programme \u00b7 12 weeks</h3>'
     + '<p>'+done+' / '+YOGA_PROGRAM.weeks.length+' weeks complete</p>'
+    + '<div class="yoga-streak"><span>\u{1F525} '+streak+' day streak</span><span class="yoga-muted">'+practised+' day'+(practised===1?'':'s')+' practised in all</span></div>'
     + progressBar(done, YOGA_PROGRAM.weeks.length)
     + '<p>Built from <b>Asana Pranayama Mudra Bandha</b> and <b>Meditation and Its Methods</b>. '
     + 'Each week gives you the asana group, the breathing practice and the meditation for that week, '
@@ -168319,6 +168543,8 @@ function yogaWeekHtml(w){
     + '<div class="ls-box ls-key"><b>The rule that matters this week</b>'+escapeHtml(w.rule)+'</div>'
     + '<div class="ls-box ls-warn"><b>Most common mistake</b>'+escapeHtml(w.watch)+'</div>'
     + '</article>';
+
+  out += yogaTimerHtml(w);
 
   if(w.terms && w.terms.length){
     out += '<h3 class="section-label">New words this week</h3>';
@@ -168389,6 +168615,7 @@ function yogaStages(session,duration){
   return names.map(function(name,i){return {name:name,minutes:times[i],guidance:guidance[i]};});
 }
 function renderYoga(){
+  yogaStopTimer();
   const el=document.getElementById('lessonsBody');
   if(yogaPage.mode==='book' && typeof renderGitaBook==='function')return renderGitaBook(el);
   if(typeof gitaBookLeave==='function')gitaBookLeave();
@@ -168426,6 +168653,7 @@ function renderYoga(){
   el.innerHTML=html;
   if(typeof gitaSourceButtons==='function')gitaSourceButtons(el);
   if(yogaPage.mode!=='home')el.querySelector('.yoga-intro').classList.add('yoga-compact');
+  if(yogaPage.mode==='week'){const wk=yogaWeek(yogaPage.id);if(wk)yogaWireTimer(el,wk);}
   el.querySelectorAll('[data-yoga-mode]').forEach(function(btn){btn.onclick=function(){yogaPage.mode=btn.dataset.yogaMode;yogaPage.id=btn.dataset.yogaId||null;renderYoga();window.scrollTo(0,0);};});
   el.querySelectorAll('[data-yoga-duration]').forEach(function(btn){btn.onclick=function(){const y=window.scrollY;yogaPage.duration=Number(btn.dataset.yogaDuration);renderYoga();window.scrollTo(0,y);};});
   el.querySelectorAll('[data-yoga-complete]').forEach(function(btn){btn.onclick=function(){toggleLessonDone(btn.dataset.yogaComplete);renderYoga();renderSideStats();};});
